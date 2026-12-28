@@ -1,0 +1,57 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Set the release version from the stable tag
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]] || exit 1
+          npm pkg set version="${GITHUB_REF_NAME#v}"
+      - uses: pnpm/action-setup@v4
+      - run: pnpm install --frozen-lockfile --ignore-scripts
+      - run: pnpm run build
+      - name: Check packaged entry points
+        run: |
+          npm pack --ignore-scripts
+          mv *.tgz release.tgz
+          mkdir unpacked
+          tar -xzf release.tgz -C unpacked
+          cd unpacked/package
+          test -s dist/index.d.ts
+          test -s dist/style.css
+          node -e "const { ToastProvider, useToast } = require('.'); if (!ToastProvider || !useToast) process.exit(1)"
+          node --input-type=module -e "import { ToastProvider, useToast } from 'react-toast-fly'"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: package
+          path: release.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v4
+        with:
+          name: package
+      - run: npm publish ./release.tgz --access public --ignore-scripts

@@ -141,3 +141,13 @@ export default function NextUiProvider({children}: { children: ReactNode }) {
 		</html>
 
 ```
+## Publishing
+
+Configure GitHub Actions as a trusted publisher in the npm package settings.
+Use owner `m-negahi`, repository `react-toast-fly`, workflow `publish.yml`,
+and leave the environment blank.
+
+Push a stable tag such as `vX.Y.Z` (replace X, Y and Z with numbers) on the
+commit to release. Use a version newer than the latest npm release. The workflow
+sets the version from the tag in CI only, checks the packed entry points, and
+publishes the tested tarball to npm as `latest`. Branch pushes do not publish.
