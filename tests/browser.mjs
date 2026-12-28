@@ -1,0 +1,55 @@
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+
+const server = await preview({mode:'site', build:{outDir:'site-dist'}, preview:{host:'127.0.0.1'}})
+const browser = await chromium.launch()
+try {
+  const page = await browser.newPage()
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  page.setDefaultTimeout(6000)
+  await page.goto(server.resolvedUrls.local[0])
+  const button = name => page.getByRole('button', {name, exact:true})
+  const notice = page.locator('.rtf-toast')
+  await button('Show toast').click()
+  assert.equal(await notice.locator('strong').innerText(), 'Changes saved')
+  assert.equal(await notice.evaluate(el=>getComputedStyle(el.parentElement).position), 'fixed')
+  await button('Update last').click()
+  await notice.getByText('Updated').waitFor()
+  await page.keyboard.press('F8')
+  assert.equal(await page.evaluate(()=>document.activeElement.className),'rtf-close')
+  await page.keyboard.press('Escape')
+  await notice.waitFor({state:'detached'})
+  assert.equal(await page.evaluate(()=>document.activeElement.textContent),'Update last')
+  await page.getByLabel('Direction').selectOption('rtl')
+  await page.getByLabel('Position').selectOption('top-left')
+  await button('Error').click()
+  await button('Show toast').click()
+  assert.equal(await page.getByRole('alert').innerText(),'ارسال ناموفق بود')
+  assert.equal(await notice.evaluate(el=>getComputedStyle(el).direction),'rtl')
+  await button('Clear all').click()
+  await button('Promise').click()
+  await button('Show toast').click()
+  await notice.getByText('در حال ذخیره…').waitFor()
+  await notice.getByText('ذخیره شد').waitFor()
+  assert.equal(await notice.count(),1)
+  await button('Clear all').click()
+  await button('Info').click()
+  await page.getByLabel('Duration').selectOption('2000')
+  await button('Show toast').click()
+  await notice.hover()
+  await page.waitForTimeout(2100)
+  assert.equal(await notice.count(),1)
+  await page.mouse.move(600,500)
+  await notice.waitFor({state:'detached'})
+  for (const width of [320,390,820,1280]) {
+    await page.setViewportSize({width,height:820})
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth), 'overflow at '+width)
+  }
+  assert.deepEqual(errors, [])
+  console.log('Passed toast lifecycle, keyboard, RTL, promise, hover and layout checks')
+} finally {
+  await browser.close()
+  server.httpServer.close()
+}

@@ -24,6 +24,9 @@ jobs:
       - uses: pnpm/action-setup@v4
       - run: pnpm install --frozen-lockfile --ignore-scripts
       - run: pnpm run build
+      - run: pnpm site
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test
       - name: Check packaged entry points
         run: |
           npm pack --ignore-scripts

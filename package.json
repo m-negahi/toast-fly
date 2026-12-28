@@ -1,16 +1,16 @@
 {
   "name": "react-toast-fly",
   "private": false,
-  "version": "0.0.16",
+  "version": "1.0.0",
   "type": "module",
-  "main": "dist/index.umd.cjs",
-  "module": "dist/index.es.js",
-  "types": "dist/index.d.ts",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.es.js",
-      "require": "./dist/index.umd.cjs",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
     },
     "./dist/style.css": "./dist/style.css"
   },
@@ -22,12 +22,11 @@
   },
   "keywords": [
     "react",
-    "notification",
     "toast",
-    "react-component",
-    "react-toastify",
-    "push",
-    "alert"
+    "notification",
+    "rtl",
+    "typescript",
+    "accessibility"
   ],
   "repository": {
     "type": "git",
@@ -35,13 +34,11 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc --noEmit && vite build && tsc -p tsconfig.lib.json",
     "prepare": "npm run build",
-    "preview": "vite preview"
-  },
-  "dependencies": {
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0"
+    "preview": "vite preview",
+    "site": "vite build --mode site",
+    "test": "node tests/browser.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.14.11",
@@ -50,14 +47,24 @@
     "@typescript-eslint/eslint-plugin": "^7.15.0",
     "@typescript-eslint/parser": "^7.15.0",
     "@vitejs/plugin-react": "^4.3.1",
-    "autoprefixer": "^10.4.19",
     "eslint-plugin-react-hooks": "^4.6.2",
     "eslint-plugin-react-refresh": "^0.4.7",
-    "postcss": "^8.4.39",
-    "tailwindcss": "^3.4.6",
     "typescript": "^5.2.2",
     "vite": "^5.3.4",
-    "vite-plugin-dts": "^1.7.1"
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "playwright": "^1.55.1"
   },
-  "packageManager": "pnpm@9.15.2+sha512.93e57b0126f0df74ce6bff29680394c0ba54ec47246b9cf321f0121d8d9bb03f750a705f24edc3c1180853afd7c2c3b94196d0a3d53d3e069d9e2793ef11f321"
+  "packageManager": "pnpm@9.15.2+sha512.93e57b0126f0df74ce6bff29680394c0ba54ec47246b9cf321f0121d8d9bb03f750a705f24edc3c1180853afd7c2c3b94196d0a3d53d3e069d9e2793ef11f321",
+  "description": "Accessible React notifications with RTL layouts, promise updates and scoped CSS.",
+  "license": "MIT",
+  "homepage": "https://m-negahi.github.io/react-toast-fly/",
+  "bugs": "https://github.com/m-negahi/react-toast-fly/issues",
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
+  "sideEffects": [
+    "**/*.css"
+  ]
 }

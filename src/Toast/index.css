@@ -1,143 +1,46 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-@layer components {
-    .toast-container {
-        z-index: 2100000000;
-
-        @apply fixed flex-col-reverse flex bottom-3 top-3 max-w-xs pointer-events-none
-        max-sm:min-w-full max-sm:start-0 max-sm:px-2
-        sm:min-w-96 sm:start-3;
-
-        &.toast-container-stacked {
-            @apply inline-grid place-items-center items-end hover:flex-col-reverse hover:flex pointer-events-auto h-fit top-auto
-        }
-    }
-
-    .toast-container > .toast {
-        @apply transition-all;
-        box-shadow: 0 -8px 12px -12px #c5c5c5, 0 0 5px -3px #c5c5c5;
-    }
-
-    .toast-container-stacked > .toast {
-        @apply row-start-1 w-full col-start-1;
-
-        z-index: 1999999995;
-        transform: translateY(-20%) scale(.6);
-    }
-
-    .toast-container > .toast:nth-child(1) {
-        z-index: 2000000000;
-        @apply transition-all scale-100 translate-y-0;
-        box-shadow: 0 8px 12px -12px #c5c5c5, 0 -8px 12px -12px #c5c5c5, 0 0 5px -3px #c5c5c5;
-    }
-
-    .toast-container-stacked > .toast:nth-child(2) {
-        z-index: 1999999999;
-        transition-duration: 100ms;
-        transform: translateY(-12%) scale(.9);
-    }
-
-    .toast-container-stacked > .toast:nth-child(3) {
-        z-index: 1999999998;
-        transition-duration: 400ms;
-        transform: translateY(-24%) scale(.8);
-    }
-
-    .toast-container-stacked > .toast:nth-child(4) {
-        transition-duration: 600ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(5) {
-        transition-duration: 800ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(6) {
-        transition-duration: 1000ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(7) {
-        transition-duration: 1200ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(8) {
-        transition-duration: 1400ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(9) {
-        transition-duration: 1600ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(10) {
-        transition-duration: 1800ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(11) {
-        transition-duration: 2000ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(12) {
-        transition-duration: 2200ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(13) {
-        transition-duration: 2400ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(14) {
-        transition-duration: 2600ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(15) {
-        transition-duration: 2800ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(16) {
-        transition-duration: 3000ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(17) {
-        transition-duration: 3200ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(18) {
-        transition-duration: 3400ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(19) {
-        transition-duration: 3600ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(20) {
-        transition-duration: 3800ms;
-    }
-
-    .toast-container-stacked > .toast:nth-child(21) {
-        transition-duration: 4000ms;
-    }
-
-    .toast {
-        @apply relative bg-white py-5 px-4 rounded-md w-full;
-
-        & &--icon {
-            @apply w-9
-        }
-
-        & &--close {
-            @apply w-10
-        }
-
-        & &--body {
-            @apply flex justify-between items-start w-full
-        }
-
-        & &--progress {
-            @apply absolute start-0 bottom-0 w-full h-[3px] bg-gray-200 rounded-full overflow-hidden;
-
-            &--bar {
-                @apply h-full flex justify-center rounded-full overflow-hidden text-xs text-white text-center whitespace-nowrap transition-all duration-75
-            }
-        }
-    }
+.rtf-region {
+  position: fixed; z-index: 2147483000; width: min(360px,100% - 32px);
+  display: flex; flex-direction: column; gap: 10px; pointer-events: none;
+  max-height: calc(100dvh - 40px); overflow: auto; padding: 8px; box-sizing: content-box;
+}
+.rtf-region[hidden] {display:none}
+.rtf-region[data-position^=top] {top: 12px}
+.rtf-region[data-position^=bottom] {bottom: 12px; flex-direction: column-reverse}
+.rtf-region[data-position$=left] {left: 8px}
+.rtf-region[data-position$=right] {right: 8px}
+.rtf-region:is([data-position=left],[data-position=right]) {top:50%; transform:translateY(-50%)}
+.rtf-region:is([data-position=top],[data-position=bottom]) {left:50%; transform:translateX(-50%)}
+.rtf-toast {
+  --accent: #265ccd; position: relative; flex: none; display: grid;
+  grid-template-columns: 24px minmax(0,1fr) 32px; align-items: center; gap: 12px;
+  pointer-events: auto; padding: 16px; overflow: hidden; overflow-wrap: anywhere;
+  font: 14px/1.6 system-ui,sans-serif; text-align:start;
+  background: var(--rtf-bg,white); color:var(--rtf-fg,#1c2330);
+  border:1px solid #83889445; border-radius:16px; box-shadow:0 3px 8px #11182712;
+  animation:rtf-in .22s ease-out;
+}
+.rtf-toast[data-type=success] {--accent:#08765c}
+.rtf-toast[data-type=warning] {--accent:#995400}
+.rtf-toast[data-type=error] {--accent:#bf3243}
+.rtf-icon {display:grid;place-items:center;border-radius:50%;background:var(--accent);color:white;font-weight:bold;height:24px}
+.rtf-icon img,.rtf-icon svg {width:24px;height:24px}
+.rtf-detail {opacity:.8;font-size:13px}
+.rtf-close {position:relative;cursor:pointer;border:0;background:none;color:inherit;font:20px/32px system-ui;padding:0;width:32px;height:32px;border-radius:50%}
+.rtf-close:hover {background:#8882}
+.rtf-close:focus-visible {outline:2px solid currentColor;outline-offset:2px}
+.rtf-close svg {position:absolute;inset:0;transform:rotate(-90deg)}
+.rtf-close circle {fill:none;stroke:var(--accent);stroke-width:2;stroke-dasharray:100;animation:rtf-ring var(--rtf-duration) linear forwards}
+.rtf-bar {position:absolute;bottom:0;inset-inline-start:0;height:3px;width:100%;background:var(--accent);animation:rtf-line var(--rtf-duration) linear forwards}
+.rtf-toast[data-paused=true] :is(circle,.rtf-bar) {animation-play-state:paused}
+.rtf-region:not([hidden])[data-stack=true]:not(:hover,:focus-within) {display:grid}
+.rtf-region:not([hidden])[data-stack=true]:not(:hover,:focus-within) .rtf-toast {grid-area:1/1;align-self:start;transform:scale(.94);transform-origin:center top}
+.rtf-region:not([hidden])[data-stack=true]:not(:hover,:focus-within) .rtf-toast:first-child {z-index:2;transform:none}
+.rtf-region:not([hidden])[data-stack=true]:not(:hover,:focus-within) .rtf-toast:nth-child(2) {z-index:1;margin-top:12px}
+.rtf-region:not([hidden])[data-stack=true]:not(:hover,:focus-within) .rtf-toast:nth-child(n+3) {margin-top:24px;transform:scale(.88)}
+@keyframes rtf-line {to{width:0}}
+@keyframes rtf-ring {to{stroke-dashoffset:100}}
+@keyframes rtf-in {from{opacity:0;translate:0 6px}}
+@media(prefers-reduced-motion:reduce) {
+  .rtf-toast,.rtf-close circle,.rtf-bar {animation:none}
+  .rtf-close svg,.rtf-bar {display:none}
 }

@@ -1,153 +1,116 @@
-# ToastFly
+<p align="center"><img src="https://raw.githubusercontent.com/m-negahi/react-toast-fly/main/public/plane.svg" width="72" alt=""></p>
 
-ToastFly is a lightweight and customizable React toast notification library designed to deliver smooth and stylish
-notifications in your React applications.
+# Toast Fly
 
-## Features
+React notifications for English and Persian interfaces. Update an existing message, follow an asynchronous operation, or close a stack from the keyboard. Ships with scoped CSS and TypeScript declarations.
 
-- **Customizable**: Easily adjust the look and behavior of notifications to match your application's design.
-- **Simple API**: A straightforward API for triggering notifications.
-- **TypeScript Support**: Built with TypeScript for better development experience and type safety.
-- **Flexible**: Support for various toast types and progress indicators.
+[Interactive playground](https://m-negahi.github.io/react-toast-fly/) · [npm](https://www.npmjs.com/package/react-toast-fly) · [Report an issue](https://github.com/m-negahi/react-toast-fly/issues) · [MIT](LICENSE)
 
-## Installation
+![Browser tests](https://github.com/m-negahi/react-toast-fly/actions/workflows/pages.yml/badge.svg)
+![npm version](https://img.shields.io/npm/v/react-toast-fly)
 
-To install ToastFly, use npm or yarn:
+## Getting started
 
-```bash
-pnpm add react-toast-fly
-# or
-npm install react-toast-fly
-# or
-yarn add react-toast-fly
+This branch documents v1. Check the npm version above before installing. [Read the 0.x guide](https://github.com/m-negahi/react-toast-fly/blob/12cb2c0/README.md) for the earlier API.
+
+```sh
+npm install react-toast-fly@^1
 ```
-## Usage
 
-To use the react-toast-fly you need to install **tailwind css** first. All the styling are customizable with tailwind css.
+Use React and React DOM 18 or 19. Import the stylesheet once. For the Next.js App Router, put the provider and components that call the hook inside a client boundary.
 
-## Installation
+```tsx
+'use client'
 
-we created a wrapper component and a toast function. 
+import { ToastProvider, ToastType, Progress, useToast } from 'react-toast-fly'
+import 'react-toast-fly/dist/style.css'
 
-1. - **ToastProvider**: It provides a wrapper around all the components and it receives **globalOptions** props that provides the basics for the toast notifications. it provides all the option below.
+function SaveButton() {
+  const toast = useToast()
+  return <button onClick={() => toast.push({
+    title: 'Changes saved',
+    content: 'Your draft is up to date.',
+    type: ToastType.SUCCESS,
+    progress: Progress.Linear,
+  })}>Save</button>
+}
 
-```typescript jsx
-<ToastProvider
-	globalOption={{
-		turn: true,
-		duration: 1000,
-		isStacked: true,
-		successIcon: SuccessIconComponent,
-		warningIcon: WarningIconComponent,
-		errorIcon: ErrorIconComponent,
-		infoIcon: InfoIconComponent,
-		direction: 'rtl' // ltr
-	}}
->
-	{/*- children -*/}
+export default function App() {
+  return (
+    <ToastProvider globalOption={{ direction: 'ltr', position: 'bottom-right' }}>
+      <SaveButton />
+    </ToastProvider>
+  )
+}
+```
+
+## اعلان فارسی
+
+برای نمایش راست‌به‌چپ، جهت و محل نمایش را روی ارائه‌دهنده تنظیم کنید. برچسب‌های پیش‌فرض دکمهٔ بستن و ناحیهٔ اعلان فارسی هستند.
+
+```tsx
+<ToastProvider globalOption={{ direction: 'rtl', position: 'top-left' }}>
+  <Checkout />
 </ToastProvider>
 ```
 
-- **turn**: if it sets to true, all the notifications are paused and only the last one will get an interval. when the last one is finished, the next one will get an interval
-- **duration**: A straightforward API for triggering notifications.
-- **isStacked**: Built with TypeScript for better development experience and type safety.
-- **direction**: Support for various toast types and progress indicators.
-- **Icons**: Easily adjust the look and behavior of notifications to match your application's design.
+## Reference
 
-2. - **push**: this is a function that generates toast. you can call it on the client side of your react app to generate toast
+Call `const toast = useToast()` inside a descendant of the provider. Each provider owns its notifications.
 
-```typescript jsx
-    <button
-	onClick={() => {
-		push({
-			title: 'test',
-			duration: 1000,
-			progress: Progress.Both,
-			type: ToastType.SUCCESS,
-			content: 'example content',
-			duration:100,
-			id:"some id"
-		})
-	}}
->Show</button>
-```
+| Method | Behavior |
+| --- | --- |
+| `push(options)` | Returns a string ID. Requires a title. |
+| `update(id, patch)` | Merges options and restarts the timer. Ignores dismissed IDs. |
+| `dismiss(id)` | Removes one notification. Omit the ID to clear all. |
+| `promise(task, messages)` | Replaces a persistent pending message on success or error. Returns a promise with the original result or rejection. |
 
-### content and icons can be react components.
+```tsx
+const id = toast.push({ title: 'Uploading', duration: 0 })
+toast.update(id, { title: 'Almost done' })
+toast.dismiss(id)
 
-```typescript jsx
-    const ContentComponent = ()=>{
-        return <div><strong>Content</strong></div>
-    }
-	
-    <button
-	onClick={() => {
-		push({
-			title: 'test',
-			duration: 1000,
-			progress: Progress.Both,
-			type: ToastType.SUCCESS,
-			content:ContentComponent,
-		})
-	}}
->Show</button>
-```
-
-## Next js Installation
-
-In order to work with next js app router, the ToastProvider needs to be imported in a client component and then the client component needs to be imported in the main layout. also the css needs to be imported as well
-
-As an example
-
-```typescript jsx
-'use client'
-import React, {ReactNode} from 'react';
-import {useRouter} from "next/navigation";
-import {ToastProvider} from "react-toast-fly";
-import {NextUIProvider} from "@nextui-org/react";
-import {ThemeProvider as NextThemesProvider} from "next-themes";
-
-import "react-toast-fly/dist/style.css"
-
-export default function NextUiProvider({children}: { children: ReactNode }) {
-	const {push} = useRouter();
-	return (
-		<ToastProvider
-			globalOption={{
-				turn: true,
-				isStacked: true,
-			}}
-		>
-			<NextUIProvider navigate={push}>
-				<NextThemesProvider forcedTheme="dark" attribute="class" defaultTheme="dark">
-					{children}
-				</NextThemesProvider>
-			</NextUIProvider>
-		</ToastProvider>
-	);
+try {
+  await toast.promise(saveDraft(), {
+    loading: 'Saving…',
+    success: draft => 'Saved ' + draft.name,
+    error: 'Could not save your draft',
+    duration: 4000,
+  })
+} catch (error) {
+  // Handle the original rejection in your application.
 }
-
-
-
- In the Main layout of Next js App router
- 
-		<html dir="rtl" lang="fa-IR" className={`${dana.variable} font-sans scroll-smooth dark`} style={{colorScheme: 'dark'}}>
-		<body>
-		<NextUiProvider>
-			<Main>
-				{children}
-			</Main>
-		</NextUiProvider>
-		</body>
-		</html>
-
 ```
-## Publishing
 
-Configure GitHub Actions as a trusted publisher in the npm package settings.
-Use owner `m-negahi`, repository `react-toast-fly`, workflow `publish.yml`,
-and leave the environment blank.
+### Notification options
 
-Push a stable tag such as `vX.Y.Z` (replace X, Y and Z with numbers) on the
-commit to release. Use a version newer than the latest npm release. The workflow
-sets the version from the tag in CI only, checks the packed entry points, and
-publishes the tested tarball to npm as `latest`. Branch pushes do not publish.
+- `title` is a string. Optional `content` accepts text or a component.
+- `type` accepts `ToastType.INFO` (default), `SUCCESS`, `WARNING`, `ERROR` or `LOADING`.
+- `duration` overrides the provider in milliseconds. Use `0` to keep a message open.
+- `progress` accepts `Progress.NONE` (default), `Linear`, `Circular` or `Both`.
+
+### Provider options
+
+Pass these in `globalOption` on `ToastProvider`.
+
+| Key | Default | Values |
+| --- | --- | --- |
+| direction | rtl | rtl, ltr |
+| position | bottom-right | top, bottom, left, right, top-left, top-right, bottom-left, bottom-right |
+| duration | 6000 | Milliseconds |
+| isStacked | true | Expand on hover or focus. Set false for a list. |
+| turn | true | Set false to hide the region. Timers continue. |
+| closeLabel, regionLabel | Localized by direction | Override accessible names |
+| infoIcon, warningIcon, errorIcon, successIcon, loadingIcon | Built-in symbols | Image URL or component |
+
+Set `--rtf-bg` and `--rtf-fg` on an ancestor for custom colors. Press F8 to focus the latest toast, then Escape to dismiss. Auto-dismiss pauses on hover, focus and hidden tabs. Error messages use an alert role. Other messages use status. Reduced-motion preferences disable animations.
+
+## Migrating from 0.x
+
+Keep the existing stylesheet import, provider, and `push({ title })` calls. Remove Toast Fly from Tailwind scanning. Replace old global toast selectors with the CSS variables above. React and React DOM are now peer dependencies. Each notification now has its own timer.
+
+## Development
+
+Use pnpm 9 and Node 24. Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm site`, `pnpm exec playwright install chromium` and `pnpm test`. Run `pnpm dev` for the interactive site. The Pages workflow tests React 18 and 19 before deployment.
+
+Maintainers use npm trusted publishing for `m-negahi/react-toast-fly` with `publish.yml` and no environment. Pushing a stable `vX.Y.Z` tag sets the version in CI and publishes the checked tarball. Branch pushes only test and deploy the site.

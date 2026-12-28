@@ -1,3 +1,1 @@
-import "./src/Toast/index.css"
-
-export * from "./src/Toast";
+export * from './src/Toast/index'
