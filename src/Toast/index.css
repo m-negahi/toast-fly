@@ -14,6 +14,10 @@
 .rtf-region[hidden] {
   display: none;
 }
+/* Keep the gaps in the hover target when the stack expands. */
+.rtf-region[data-stack='true']:has(> .rtf-toast + .rtf-toast) {
+  pointer-events: auto;
+}
 .rtf-region[data-position^='top'] {
   top: 12px;
 }

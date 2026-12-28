@@ -43,6 +43,30 @@ try {
     await page.getByLabel('Framework').selectOption(framework)
     const button = (name) => page.getByRole('button', { name, exact: true })
     const notice = page.locator('.rtf-toast[data-leaving=false]')
+    // Keep the pointer inside the stack, including the space between cards.
+    await page.getByLabel('Duration').selectOption('0')
+    for (let i = 0; i < 3; i++) await button('Show toast').click()
+    const stack = page.locator('.rtf-region:visible')
+    const layout = () => stack.evaluate((el) => getComputedStyle(el).display)
+    assert.equal(await layout(), 'grid')
+    await notice.first().hover()
+    assert.equal(await layout(), 'flex')
+    const cards = await notice.evaluateAll((elements) =>
+      elements.map((el) => el.getBoundingClientRect().toJSON()).sort((a, b) => a.top - b.top),
+    )
+    assert.equal(cards.length, 3)
+    for (const [i, card] of cards.slice(1).entries()) {
+      const gap = (cards[i].bottom + card.top) / 2
+      assert.ok(gap > cards[i].bottom)
+      await page.mouse.move(card.left + card.width / 2, gap, { steps: 8 })
+      assert.ok(await stack.evaluate((el) => el.matches(':hover')), 'gap lost stack hover')
+      assert.equal(await layout(), 'flex')
+    }
+    await page.mouse.move(1, 1)
+    assert.equal(await layout(), 'grid')
+    await button('Clear all').click()
+    await page.locator('.rtf-toast').first().waitFor({ state: 'detached' })
+    await page.getByLabel('Duration').selectOption('5000')
     await button('Show toast').click()
     assert.equal(await notice.locator('strong').innerText(), 'Changes saved')
     assert.equal(
