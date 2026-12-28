@@ -140,6 +140,14 @@ try {
     }
     for (const width of [320, 390, 820, 1280]) {
       await page.setViewportSize({ width, height: 820 })
+      const variantOffset = () => page.locator('.demo .variants').evaluate((row) =>
+        row.getBoundingClientRect().top - row.closest('.demo').getBoundingClientRect().top,
+      )
+      const top = await variantOffset()
+      for (const variant of ['Promise', 'Success', 'Confirm']) {
+        await button(variant).click()
+        assert.equal(await variantOffset(), top, `${framework}: ${variant} moved the controls at ${width}px`)
+      }
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         'overflow at ' + width,

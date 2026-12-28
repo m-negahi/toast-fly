@@ -60,10 +60,10 @@ section {
 .demo {
   display: grid;
   grid-template-columns: 1.04fr 1fr;
-  align-items: center;
   gap: 5%;
 }
 .hero {
+  align-items: center;
   padding: 65px 0 90px;
 }
 small {
@@ -368,7 +368,13 @@ button:focus-visible {
   background: white;
 }
 .demo {
+  align-items: start;
+  padding-top: 18px;
   grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+}
+.demo .variants,
+.demo > .code {
+  margin-top: 0;
 }
 .demo pre {
   padding: 52px 20px 20px;
