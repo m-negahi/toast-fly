@@ -14,9 +14,19 @@ try {
   ).trim()
   const archive = join(temp, packed)
   const { devDependencies } = createRequire(import.meta.url)('../package.json')
+  const core = mkdtempSync(join(temp, 'core'))
+  writeFileSync(join(core, 'package.json'), '{"private":true}')
+  execFileSync('npm', ['install', '--ignore-scripts', '--no-audit', archive], { cwd: core })
+  execFileSync('node', ['--input-type=module', '-e', `
+    import {createStore} from '@spirket/toast-fly/core'
+    const store = createStore(() => ({duration: 0}))
+    store.api.push({title:'Ready'})
+    if (store.snapshot()[0].title !== 'Ready') process.exit(1)
+    store.dispose()
+  `], { cwd: core })
   for (const framework of ['react', 'vue']) {
     const cwd = mkdtempSync(join(temp, framework))
-    const entry = framework === 'vue' ? 'react-toast-fly/vue' : 'react-toast-fly'
+    const entry = '@spirket/toast-fly/' + framework
     const deps =
       framework === 'vue' ? ['vue'] : ['react', 'react-dom', '@types/react', '@types/react-dom']
     writeFileSync(
@@ -39,7 +49,7 @@ try {
       'node',
       [
         '-e',
-        `if(!require('${entry}').ToastProvider) process.exit(1); require.resolve('react-toast-fly/dist/style.css')`,
+        `if(!require('${entry}').ToastProvider) process.exit(1); require.resolve('@spirket/toast-fly/dist/style.css')`,
       ],
       { cwd },
     )
@@ -54,7 +64,7 @@ try {
       import { useToast, type ToastAPI } from '${entry}'
       const toast: ToastAPI = useToast()
       const answer: Promise<boolean> = toast.confirm({title:'OK?', motion:'pop'})
-      toast.push({title:'Saved', style:{'--rtf-bg':'#fff'}})
+      toast.push({title:'Saved', content:'Body', icon:'/icon.svg', style:{'--rtf-bg':'#fff'}})
       // @ts-expect-error titles must be strings
       toast.push({title: 7})
     `,

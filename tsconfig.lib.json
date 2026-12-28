@@ -4,5 +4,5 @@
     "noEmit": false, "emitDeclarationOnly": true, "declarationMap": false,
     "outDir": "dist", "rootDir": ".", "composite": false, "incremental": true
   },
-  "include": ["index.ts", "vue.ts", "src/Toast/**/*.ts", "src/Toast/**/*.tsx"]
+  "include": ["core.ts", "index.ts", "vue.ts", "src/Toast/**/*.ts", "src/Toast/**/*.tsx"]
 }

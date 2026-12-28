@@ -22,6 +22,7 @@ export interface Presentation {
 export interface Options<C> extends Presentation {
   title: string
   content?: string | C
+  icon?: string | C
   type?: ToastType
   duration?: number
   progress?: Progress

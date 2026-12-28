@@ -1,0 +1,129 @@
+import { useState } from 'react'
+import { ToastProvider, useToast, ToastType, Progress } from '../index'
+import { Code } from './Code'
+import { Playground } from './Playground'
+
+const snippets = {
+  installation: ['Install Toast Fly', 'Use the tested preview in your React or Vue project. Import the stylesheet once, then mount a provider above the components that call useToast.', `npm install https://spirket.github.io/toast-fly/preview.tgz`],
+  react: ['React toast notifications', 'React 18 and 19 use the same provider and hook. In Next.js, place this example in a client component.', `'use client'
+import { ToastProvider, useToast } from '@spirket/toast-fly/react'
+import '@spirket/toast-fly/dist/style.css'
+
+function Save() {
+  const toast = useToast()
+  return <button onClick={() => toast.push({ title: 'Saved' })}>Save</button>
+}
+export default function App() {
+  return <ToastProvider globalOption={{direction: 'ltr'}}><Save /></ToastProvider>
+}`],
+  vue: ['Vue toast notifications', 'Use Vue 3.5 or later in the 3.x line. Register the provider in App.vue and inject the toast API in a child component.', `<!-- App.vue -->
+<script setup lang="ts">
+import { ToastProvider } from '@spirket/toast-fly/vue'
+import '@spirket/toast-fly/dist/style.css'
+import Save from './Save.vue'
+</script>
+<template>
+  <ToastProvider :global-option="{direction: 'ltr'}"><Save /></ToastProvider>
+</template>
+
+<!-- Save.vue -->
+<script setup lang="ts">
+import { useToast } from '@spirket/toast-fly/vue'
+const toast = useToast()
+</script>
+<template>
+  <button @click="toast.push({title: 'Saved'})">Save</button>
+</template>`],
+  core: ['Framework-independent store', 'Use the store without React or Vue. Subscribe to snapshots, handle rendering yourself and release resources when the view closes.', `import { createStore } from '@spirket/toast-fly/core'
+const store = createStore(() => ({ duration: 5000 }))
+const unsubscribe = store.subscribe(() => console.log(store.snapshot()))
+store.api.push({ title: 'Ready' })
+// On teardown
+unsubscribe()
+store.dispose()`],
+  playground: ['Toast playground', 'Switch between the React and Vue renderers. Change the direction, position, timing and style, then copy your example.', ''],
+  examples: ['Interactive examples', 'Choose a working example below. Each one uses the same provider API as the playground.', ''],
+  'examples/custom-icons': ['Custom SVG icons', 'Pass an image URL or a component. An icon on the notification overrides the provider default. SVG markup belongs in a component, while strings are treated as image URLs.', `toast.push({
+  title: 'Message sent',
+  icon: '/plane.svg'
+})`],
+  'examples/custom-content': ['Title and body text', 'Pass content as a string or a component. A short title is easier to scan when the details appear on a second line.', `toast.push({
+  title: 'Export complete',
+  content: 'Your report is ready to download.'
+})`],
+  'examples/confirm': ['Confirmation buttons', 'Only the primary action resolves true. Cancel, Escape, closing the toast or unmounting the provider resolves false. Confirmations remain open until answered.', `const confirmed = await toast.confirm({
+  title: 'Publish changes?',
+  content: 'Readers will see the new version.',
+  confirmLabel: 'Publish',
+  cancelLabel: 'Keep editing'
+})
+if (confirmed) await publishChanges()`],
+  'examples/promise': ['Promise notifications', 'Use one notification for loading, success and failure. Handle a rejected promise in the caller. The demo simulates a successful save.', `await toast.promise(saveDraft(), {
+  loading: 'Saving…',
+  success: 'Saved',
+  error: 'Could not save'
+})`],
+  'examples/animations': ['Motion and progress', 'Choose slide, pop, fade or none. Timers pause when the notification is hovered or focused. Reduced motion disables movement and progress animations.', `toast.push({ title: 'Uploaded', motion: 'pop', progress: Progress.Both })`],
+  api: ['Toast API reference', 'Call useToast inside a provider. push returns an ID. update applies a patch and restarts the timer. dismiss removes one ID or clears all. confirm and promise return promises.', `const id = toast.push({ title: 'Uploading', duration: 0 })
+toast.update(id, { title: 'Finishing' })
+toast.dismiss(id)`],
+  customization: ['Themes and custom styles', 'Use className for stylesheet rules and style for inline properties. Local values override globalOption. Set direction to rtl or ltr independently of position.', `toast.push({
+  title: 'Ready',
+  style: { '--rtf-bg': '#17233c', '--rtf-fg': '#fff', borderRadius: '20px' }
+})`],
+  migration: ['Migrate from react-toast-fly', 'Install the preview first. Replace the old React and stylesheet imports below, check the provider options and remove the previous dependency after testing. Tailwind scanning is no longer required.', `import { ToastProvider, useToast } from '@spirket/toast-fly/react'
+import '@spirket/toast-fly/dist/style.css'`],
+  changelog: ['Changelog', 'The v1 preview adds separate React, Vue and core entry points, scoped CSS, confirmations, promise updates and keyboard controls. The 0.x line remains available on npm for React applications.', '']
+} as const
+
+export type Topic = keyof typeof snippets
+export const topics = Object.entries(snippets)
+function Example({ topic }: { topic: Topic }) {
+  const toast = useToast()
+  const [result, setResult] = useState('')
+  async function run() {
+    switch (topic) {
+      case 'examples/custom-icons': toast.push({title:'Message sent',icon:new URL('plane.svg',document.baseURI).href});break
+      case 'examples/custom-content': toast.push({title:'Export complete',content:'Your report is ready to download.'});break
+      case 'examples/confirm': {
+        const ok = await toast.confirm({title:'Publish changes?',content:'Readers will see the new version.',confirmLabel:'Publish',cancelLabel:'Keep editing'})
+        setResult(ok?'Confirmed in this demo.':'Kept editing.')
+        break
+      }
+      case 'examples/promise': await toast.promise(new Promise(resolve=>setTimeout(resolve,1100)),{loading:'Saving…',success:'Saved',error:'Could not save'});break
+      case 'examples/animations': toast.push({title:'Uploaded',motion:'pop',progress:Progress.Both});break
+      default: toast.push({title:'Ready',type:ToastType.SUCCESS})
+    }
+  }
+  return <div className="actions"><button className="cta" onClick={run}>Run example</button><output>{result}</output></div>
+}
+
+export function Guide({topic}:{topic:Topic}) {
+  const [title,lead,code] = snippets[topic]
+  const [framework,setFramework]=useState<'React'|'Vue'>('React')
+  const [direction,setDirection]=useState<'ltr'|'rtl'>('ltr')
+  const options={direction,position:'bottom-right',isStacked:true} as const
+  return <ToastProvider globalOption={options}>
+    <header><a className="brand" href="./"><img src="plane.svg" width="36" alt=""/>Toast Fly</a>
+      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a></nav>
+    </header>
+    <main>
+      <section><small>TOAST FLY / V1 PREVIEW</small><h1>{title}</h1><p>{lead}</p>
+        {topic==='playground'&&<div className="panel"><div className="settings">
+          <label>Framework<select value={framework} onChange={e=>setFramework(e.target.value as 'React'|'Vue')}><option>React</option><option>Vue</option></select></label>
+          <label>Direction<select value={direction} onChange={e=>setDirection(e.target.value as 'rtl'|'ltr')}><option value="ltr">LTR</option><option value="rtl">RTL</option></select></label>
+          <a href="./#play">All position and stack controls</a>
+        </div><Playground key={framework} framework={framework} {...options}/></div>}
+        {topic.startsWith('examples/')&&<><p>Use this inside an event handler after calling <code>const toast = useToast()</code> in a child of the provider.</p><Example topic={topic}/></>}
+        {code&&<Code text={code}/>}
+        {topic==='installation'&&<p><a href="./#docs">Other package managers</a> · <a href="react/">React guide</a> · <a href="vue/">Vue guide</a></p>}
+        {topic==='examples/custom-icons'&&<a href="./#icons">Inline SVG examples for React and Vue</a>}
+        {topic==='changelog'&&<a href="https://www.npmjs.com/package/react-toast-fly">React 0.x on npm ↗</a>}
+      </section>
+      <Directory/>
+    </main>
+  </ToastProvider>
+}
+export function Directory(){
+  return <section><h2>Guides and examples</h2><div className="directory">{topics.map(([slug,[name]])=><a key={slug} href={slug+'/'}>{name} →</a>)}</div></section>
+}

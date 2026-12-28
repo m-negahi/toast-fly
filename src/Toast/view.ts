@@ -41,7 +41,7 @@ export function notice<C, N>(
     duration = 0,
   } = item
   const rtl = options.direction !== 'ltr'
-  const icon = options[`${type}Icon`]
+  const icon = item.icon ?? options[`${type}Icon`]
   const timed = duration > 0 && Number.isFinite(duration)
   const circle = timed && (progress === Progress.Both || progress === Progress.Circular)
   const line = timed && (progress === Progress.Both || progress === Progress.Linear)

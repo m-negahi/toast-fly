@@ -1,32 +1,32 @@
-<p align="center"><img src="https://raw.githubusercontent.com/m-negahi/react-toast-fly/main/public/plane.svg" width="72" alt=""></p>
+<p align="center"><img src="https://raw.githubusercontent.com/m-negahi/toast-fly/main/public/plane.svg" width="72" alt=""></p>
 
 # Toast Fly
 
 **TypeScript toast notifications for React and Vue, with RTL and LTR support.** Update an existing message, follow an asynchronous operation, or close a stack from the keyboard. Ships with scoped CSS and TypeScript declarations.
 
-[Interactive playground](https://m-negahi.github.io/react-toast-fly/) · [npm](https://www.npmjs.com/package/react-toast-fly) · [Report an issue](https://github.com/m-negahi/react-toast-fly/issues) · [MIT](LICENSE)
+[Interactive playground](https://spirket.github.io/toast-fly/) · [npm · React 0.x](https://www.npmjs.com/package/react-toast-fly) · [Report an issue](https://github.com/m-negahi/toast-fly/issues) · [MIT](LICENSE)
 
-![Browser tests](https://github.com/m-negahi/react-toast-fly/actions/workflows/pages.yml/badge.svg)
-![npm version](https://img.shields.io/npm/v/react-toast-fly)
+![Browser tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)
+![React 0.x on npm](https://img.shields.io/npm/v/react-toast-fly?label=React%200.x)
 
-[![Toast Fly playground with LTR and RTL notifications](https://m-negahi.github.io/react-toast-fly/preview.png)](https://m-negahi.github.io/react-toast-fly/#play)
+[![Toast Fly playground with LTR and RTL notifications](https://spirket.github.io/toast-fly/preview.png)](https://spirket.github.io/toast-fly/#play)
 
 [Install](#getting-started) · [React](#react) · [Vue](#vue) · [Confirmation](#confirmation) · [Styling](#styling) · [API](#reference)
 
 ## Getting started
 
-This branch documents v1. Check the npm version above before installing. [Read the 0.x guide](https://github.com/m-negahi/react-toast-fly/blob/12cb2c0/README.md) for the earlier API.
+This branch previews v1. The existing npm release is React-only. [Read the 0.x guide](https://github.com/m-negahi/toast-fly/blob/12cb2c0/README.md) for the earlier API.
 
-The following commands require v1 on npm. Choose the package manager you use in your app.
+For the v1 preview, install the tested tarball from this project’s GitHub Pages site. Choose one command.
 
 | Package manager | Install |
 | --- | --- |
-| npm | `npm install react-toast-fly@^1` |
-| pnpm | `pnpm add react-toast-fly@^1` |
-| Yarn | `yarn add react-toast-fly@^1` |
-| Bun | `bun add react-toast-fly@^1` |
+| npm | `npm install https://spirket.github.io/toast-fly/preview.tgz` |
+| pnpm | `pnpm add https://spirket.github.io/toast-fly/preview.tgz` |
+| Yarn | `yarn add https://spirket.github.io/toast-fly/preview.tgz` |
+| Bun | `bun add https://spirket.github.io/toast-fly/preview.tgz` |
 
-Install only the framework you use. Both entry points support ESM, CommonJS and TypeScript. Import `react-toast-fly/dist/style.css` once. The CSS is scoped and requires no Tailwind setup.
+Install only the framework you use. Both entry points support ESM, CommonJS and TypeScript. Import `@spirket/toast-fly/dist/style.css` once. The CSS is scoped and requires no Tailwind setup.
 
 ## React
 
@@ -35,8 +35,8 @@ Use React and React DOM 18 or 19. Import the stylesheet once. For the Next.js Ap
 ```tsx
 'use client'
 
-import { ToastProvider, ToastType, Progress, useToast } from 'react-toast-fly'
-import 'react-toast-fly/dist/style.css'
+import { ToastProvider, ToastType, Progress, useToast } from '@spirket/toast-fly/react'
+import '@spirket/toast-fly/dist/style.css'
 
 function SaveButton() {
   const toast = useToast()
@@ -65,8 +65,8 @@ Use Vue 3.5+ (3.x) with the `/vue` entry. Vue consumers do not need React. Place
 
 ```vue
 <script setup lang="ts">
-import { ToastProvider } from 'react-toast-fly/vue'
-import 'react-toast-fly/dist/style.css'
+import { ToastProvider } from '@spirket/toast-fly/vue'
+import '@spirket/toast-fly/dist/style.css'
 import SaveButton from './SaveButton.vue'
 </script>
 
@@ -81,7 +81,7 @@ import SaveButton from './SaveButton.vue'
 
 ```vue
 <script setup lang="ts">
-import { useToast, ToastType } from 'react-toast-fly/vue'
+import { useToast, ToastType } from '@spirket/toast-fly/vue'
 const toast = useToast()
 function show() {
   toast.push({ title: 'Changes saved', type: ToastType.SUCCESS })
@@ -93,6 +93,39 @@ function show() {
 </template>
 ```
 
+## Icons and body text
+
+For both frameworks, pass an image URL as `icon`. Use `content` for text or a component below the title. Per-toast icons override provider defaults such as `successIcon` and `errorIcon`.
+
+```ts
+toast.push({
+  title: 'Changes saved',
+  content: 'Your draft is ready to share.',
+  icon: '/icons/check.svg'
+})
+```
+
+**React inline SVG**
+
+```tsx
+const Check = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M5 12l4 4L19 6" />
+  </svg>
+)
+toast.push({ title: 'Saved', icon: Check, content: () => <em>Draft updated</em> })
+```
+
+**Vue inline SVG**
+
+```ts
+import { h } from 'vue'
+const Check = () => h('svg', {
+  viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor'
+}, [h('path', { d: 'M5 12l4 4L19 6' })])
+toast.push({ title: 'Saved', icon: Check, content: () => h('em', 'Draft updated') })
+```
+
 ## Confirmation
 
 Call `const toast = useToast()` in your component. In an async event handler, await the decision before acting.
@@ -100,6 +133,7 @@ Call `const toast = useToast()` in your component. In an async event handler, aw
 ```ts
 const approved = await toast.confirm({
   title: 'Publish changes?',
+  icon: '/icons/publish.svg',
   content: 'Everyone with the link will see the new version.',
   confirmLabel: 'Publish',
   cancelLabel: 'Keep editing',
@@ -196,10 +230,25 @@ Set `--rtf-bg` and `--rtf-fg` on an ancestor for custom colors. Press F8 to focu
 
 ## Migrating from 0.x
 
-Keep the existing stylesheet import, provider, and `push({ title })` calls. Remove Toast Fly from Tailwind scanning. Replace old global toast selectors with the CSS variables above. React and React DOM are now peer dependencies. Each notification now has its own timer.
+After installing the new package, replace imports from `react-toast-fly` with `@spirket/toast-fly/react`. Change the stylesheet to `@spirket/toast-fly/dist/style.css`. Keep your provider and `push({ title })` calls. Remove the old dependency after verifying the new imports. Remove Toast Fly from Tailwind scanning. Replace old global toast selectors with the CSS variables above. React and React DOM are now peer dependencies. Each notification now has its own timer.
+
+## Framework-independent store
+
+The headless core does not render a UI. Subscribe to state changes and clean up on unmount.
+
+```ts
+import { createStore } from '@spirket/toast-fly/core'
+
+const store = createStore(() => ({ duration: 5000 }))
+const unsubscribe = store.subscribe(() => console.log(store.snapshot()))
+store.api.push({ title: 'Ready' })
+// When your UI unmounts
+unsubscribe()
+store.dispose()
+```
 
 ## Development
 
 Use pnpm 9 and Node 24. Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm site`, `pnpm exec playwright install chromium` and `pnpm test`. Run `pnpm dev` for the interactive site. The Pages workflow exercises React 18 and 19 with Vue 3.5, prerenders the site, and runs browser tests before deployment.
 
-Maintainers use npm trusted publishing for `m-negahi/react-toast-fly` with `publish.yml` and no environment. Pushing a stable `vX.Y.Z` tag sets the version in CI and publishes the checked tarball. Branch pushes only test and deploy the site.
+Maintainers use npm trusted publishing for `m-negahi/toast-fly` with `publish.yml` and no environment. Pushing a stable `vX.Y.Z` tag sets the version in CI and publishes the checked tarball. Branch pushes only test and deploy the site.

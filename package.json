@@ -1,5 +1,5 @@
 {
-  "name": "react-toast-fly",
+  "name": "@spirket/toast-fly",
   "private": false,
   "version": "1.0.0",
   "type": "module",
@@ -17,13 +17,24 @@
       "types": "./dist/vue.d.ts",
       "import": "./dist/vue.js",
       "require": "./dist/vue.cjs"
+    },
+    "./react": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./core": {
+      "types": "./dist/core.d.ts",
+      "import": "./dist/core.js",
+      "require": "./dist/core.cjs"
     }
   },
   "files": [
     "/dist"
   ],
   "publishConfig": {
-    "access": "public"
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "keywords": [
     "react",
@@ -42,7 +53,7 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/m-negahi/react-toast-fly.git"
+    "url": "git+https://github.com/m-negahi/toast-fly.git"
   },
   "scripts": {
     "dev": "vite",
@@ -71,8 +82,8 @@
   "packageManager": "pnpm@9.15.2+sha512.93e57b0126f0df74ce6bff29680394c0ba54ec47246b9cf321f0121d8d9bb03f750a705f24edc3c1180853afd7c2c3b94196d0a3d53d3e069d9e2793ef11f321",
   "description": "TypeScript toast notifications for React and Vue with RTL and LTR support, confirmations, promises, keyboard controls and custom styles.",
   "license": "MIT",
-  "homepage": "https://m-negahi.github.io/react-toast-fly/",
-  "bugs": "https://github.com/m-negahi/react-toast-fly/issues",
+  "homepage": "https://spirket.github.io/toast-fly/",
+  "bugs": "https://github.com/m-negahi/toast-fly/issues",
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
     "react-dom": "^18.0.0 || ^19.0.0",

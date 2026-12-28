@@ -55,6 +55,8 @@ export function Playground(props: Props) {
   const [accent, setAccent] = useState('#2256ad')
   const [custom, setCustom] = useState(false)
   const [radius, setRadius] = useState(16)
+  const [body, setBody] = useState('')
+  const [useIcon, setUseIcon] = useState(false)
   const [answer, setAnswer] = useState('')
   const rtl = props.direction === 'rtl'
   const titles = rtl
@@ -86,13 +88,18 @@ export function Playground(props: Props) {
   const isPromise = variant === 'Promise'
   const isConfirm = variant === 'Confirm'
   const messages = { loading: title, success: titles[0], error: titles[3], duration, ...view }
+  const details = {
+    ...(body.trim() ? { content: body.trim() } : {}),
+    ...(useIcon ? { icon: new URL('plane.svg', document.baseURI).href } : {}),
+  }
   const question = {
+    ...details,
     title,
     confirmLabel: rtl ? 'ذخیره' : 'Save',
     cancelLabel: rtl ? 'انصراف' : 'Cancel',
     ...view,
   }
-  const config = { title, type: variant.toLowerCase() as ToastType, duration, progress, ...view }
+  const config = { ...details, title, type: variant.toLowerCase() as ToastType, duration, progress, ...view }
   async function show() {
     if (!toast) return
     if (isConfirm) {
@@ -103,7 +110,7 @@ export function Playground(props: Props) {
       await toast.promise(new Promise((resolve) => setTimeout(resolve, 1400)), messages)
     } else last.current = toast.push(config)
   }
-  const path = 'react-toast-fly' + (props.framework === 'Vue' ? '/vue' : '')
+  const path = '@spirket/toast-fly/' + props.framework.toLowerCase()
   const code =
     "import { useToast, ToastType, Progress } from '" +
     path +
@@ -139,6 +146,14 @@ export function Playground(props: Props) {
             </button>
           ))}
         </div>
+        {!isPromise && (
+          <div className="message-controls">
+            <label>Body
+              <input type="text" maxLength={240} placeholder={rtl ? 'متن اختیاری' : 'Optional message below the title'} value={body} onChange={(e) => setBody(e.target.value)} />
+            </label>
+            <label className="check"><input type="checkbox" checked={useIcon} onChange={(e) => setUseIcon(e.target.checked)} />Custom SVG icon</label>
+          </div>
+        )}
         <div className="fields">
           {!isConfirm && (
             <label>

@@ -17,6 +17,23 @@ try {
   assert.match(await staticPage.locator('main').innerText(), /Control the lifecycle/)
   await staticPage.screenshot({ path: 'site-dist/preview.png' })
   await staticPage.close()
+  const guide = await browser.newPage()
+  const problems = []
+  guide.on('pageerror', err => problems.push(err.message))
+  const xml = await (await guide.request.get(server.resolvedUrls.local[0] + 'sitemap.xml')).text()
+  const routes = [...xml.matchAll(/<loc>https:\/\/spirket.github.io\/toast-fly\/(.*?)<\/loc>/g)]
+  assert.ok(routes.length >= 15)
+  for (const [, path] of routes) {
+    await guide.goto(server.resolvedUrls.local[0]+path)
+    assert.equal(await guide.locator('h1').count(),1)
+    if (path === 'examples/confirm/') {
+      await guide.getByText('Run example').click()
+      await guide.getByRole('button',{name:'Keep editing'}).click()
+      await guide.getByText('Kept editing.').waitFor()
+    }
+  }
+  assert.deepEqual(problems, [])
+  await guide.close()
   for (const framework of ['React', 'Vue']) {
     const page = await browser.newPage()
     const errors = []
@@ -64,6 +81,8 @@ try {
     await notice.waitFor({ state: 'detached' })
     await page.getByLabel('Direction').selectOption('ltr')
     await button('Confirm').click()
+    await page.getByLabel('Body', { exact: true }).fill('This replaces your previous draft.')
+    await page.getByLabel('Custom SVG icon').check()
     await page.getByLabel('Theme').selectOption('Midnight')
     await page.getByLabel('Motion').selectOption('pop')
     await button('Show toast').click()
@@ -72,6 +91,8 @@ try {
       'rgb(23, 35, 60)',
     )
     assert.equal(await notice.getAttribute('data-motion'), 'pop')
+    assert.equal(await notice.locator('.rtf-detail').innerText(), 'This replaces your previous draft.')
+    await notice.locator('.rtf-icon img').evaluate(img => img.decode())
     await button('Save').click()
     await page.locator('output').getByText('Confirmed').waitFor()
     await page.locator('.rtf-toast').first().waitFor({ state: 'detached' })

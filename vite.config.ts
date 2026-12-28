@@ -10,7 +10,7 @@ export default defineConfig(({ mode }) => ({
       : {
           copyPublicDir: false,
           lib: {
-            entry: { index: 'library.ts', vue: 'vue.ts' },
+            entry: { index: 'library.ts', vue: 'vue.ts', core: 'src/Toast/core.ts' },
             formats: ['es', 'cjs'],
             fileName: (format, name) => name + (format === 'es' ? '.js' : '.cjs'),
           },

@@ -27,6 +27,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "vue.ts", "index.ts", "src/Toast"],
+  "include": ["src", "vue.ts", "core.ts", "index.ts", "src/Toast"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

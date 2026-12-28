@@ -1,8 +1,9 @@
+import { Directory } from './Guides'
 import { useState } from 'react'
 import { ToastProvider } from '../index'
 import type { Position } from '../index'
 
-const github = 'https://github.com/m-negahi/react-toast-fly'
+const github = 'https://github.com/m-negahi/toast-fly'
 const positions: Position[] = [
   'top-left',
   'top',
@@ -19,8 +20,8 @@ const npmUrl = 'https://www.npmjs.com/package/react-toast-fly'
 const commands = { npm: 'npm install', pnpm: 'pnpm add', Yarn: 'yarn add', Bun: 'bun add' }
 const vueIntro = `<!-- App.vue -->
 <script setup lang="ts">
-import { ToastProvider } from 'react-toast-fly/vue'
-import 'react-toast-fly/dist/style.css'
+import { ToastProvider } from '@spirket/toast-fly/vue'
+import '@spirket/toast-fly/dist/style.css'
 import SaveButton from './SaveButton.vue'
 </script>
 <template>
@@ -30,7 +31,7 @@ import SaveButton from './SaveButton.vue'
 </template>`
 const vueChild = `<!-- SaveButton.vue -->
 <script setup lang="ts">
-import { useToast } from 'react-toast-fly/vue'
+import { useToast } from '@spirket/toast-fly/vue'
 const toast = useToast()
 </script>
 <template>
@@ -38,8 +39,8 @@ const toast = useToast()
     Save
   </button>
 </template>`
-const intro = `import { ToastProvider, useToast } from 'react-toast-fly'
-import 'react-toast-fly/dist/style.css'
+const intro = `import { ToastProvider, useToast } from '@spirket/toast-fly/react'
+import '@spirket/toast-fly/dist/style.css'
 
 function Save() {
   const toast = useToast()
@@ -173,10 +174,10 @@ export default function App() {
           <small>02 / QUICK START</small>
           <h2>Mount once, call anywhere inside.</h2>
           <p>
-            This playground previews v1. The npm command below applies once v1 is published. For the
+            Install the v1 preview from the tested build on GitHub Pages. For the
             previous release, see the <a href={github + '/blob/12cb2c0/README.md'}>0.x guide</a>.
           </p>
-          <a href={npmUrl}>View react-toast-fly on npm ↗</a>
+          <a href={npmUrl}>View react-toast-fly 0.x on npm ↗</a>
           <div className="variants">
             {(Object.keys(commands) as (keyof typeof commands)[]).map((name) => (
               <button key={name} onClick={() => setManager(name)} aria-pressed={name === manager}>
@@ -184,7 +185,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          <Code text={commands[manager] + ' react-toast-fly@^1'} />
+          <Code text={commands[manager] + ' https://spirket.github.io/toast-fly/preview.tgz'} />
           <div className="variants">
             {(['React', 'Vue'] as const).map((f) => (
               <button key={f} onClick={() => setFramework(f)} aria-pressed={framework === f}>
@@ -211,7 +212,38 @@ export default function App() {
               setup. The Vue entry works without React.
             </p>
           )}
-          <h3>Ask before saving</h3>
+          <h3 id="icons">Custom SVG icons and message bodies</h3>
+          <p>Pass an image URL or a component as <code>icon</code>. Set <code>successIcon</code> on the provider for a shared default. The per-toast icon wins. Use <code>content</code> for a second line or a custom component.</p>
+          <Code text={framework === 'React' ? `// React · inside a child of ToastProvider
+const Check = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+    <path d="M5 12l4 4L19 6" />
+  </svg>
+)
+const toast = useToast()
+function saved() {
+  toast.push({
+    title: 'Changes saved',
+    content: 'Your draft is ready to share.',
+    icon: Check
+  })
+}` : `// Vue · inside <script setup lang="ts">
+import { h } from 'vue'
+import { useToast } from '@spirket/toast-fly/vue'
+
+const Check = () => h('svg', {
+  viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor'
+}, [h('path', { d: 'M5 12l4 4L19 6' })])
+const toast = useToast()
+function saved() {
+  toast.push({
+    title: 'Changes saved',
+    content: 'Your draft is ready to share.',
+    icon: Check
+  })
+}`} />
+          <p>Try Body and Custom SVG icon in the playground. Choose Confirm to test both actions.</p>
+          <h3 id="confirm">Ask before saving</h3>
           <p>
             Confirmations stay open until answered. Cancel, Escape, closing and clearing resolve to
             false. Only the confirm button returns true.
@@ -219,6 +251,8 @@ export default function App() {
           <Code
             text={`const approved = await toast.confirm({
   title: 'Save your changes?',
+  content: 'This replaces your previous draft.',
+  icon: '/icons/save.svg',
   confirmLabel: 'Save',
   cancelLabel: 'Cancel',
   motion: 'pop'
@@ -279,6 +313,7 @@ if (approved) await save()`}
           </dl>
           <a href={github + '#reference'}>All options and migration notes ↗</a>
         </section>
+        <Directory />
       </main>
       <footer>
         Toast Fly · MIT <a href="https://github.com/m-negahi">Morteza Negahi ↗</a>
