@@ -1,0 +1,219 @@
+export enum ToastType {
+  INFO = 'info',
+  ERROR = 'error',
+  SUCCESS = 'success',
+  WARNING = 'warning',
+  LOADING = 'loading',
+}
+export enum Progress {
+  NONE = 'none',
+  Both = 'both',
+  Circular = 'circular',
+  Linear = 'linear',
+}
+export type Position =
+  'top' | 'bottom' | 'left' | 'right' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
+export type Motion = 'slide' | 'pop' | 'fade' | 'none'
+export interface Presentation {
+  className?: string
+  style?: Record<string, string | number>
+  motion?: Motion
+}
+export interface Options<C> extends Presentation {
+  title: string
+  content?: string | C
+  type?: ToastType
+  duration?: number
+  progress?: Progress
+}
+export interface Defaults<C> extends Presentation {
+  direction?: 'rtl' | 'ltr'
+  position?: Position
+  duration?: number
+  isStacked?: boolean
+  turn?: boolean
+  infoIcon?: C | string
+  errorIcon?: C | string
+  successIcon?: C | string
+  warningIcon?: C | string
+  loadingIcon?: C | string
+  closeLabel?: string
+  regionLabel?: string
+}
+export interface Confirm<C> extends Omit<Options<C>, 'duration' | 'progress'> {
+  confirmLabel?: string
+  cancelLabel?: string
+}
+type Message<T> = string | ((value: T) => string)
+export interface API<C> {
+  push(options: Options<C>): string
+  update(id: string, patch: Partial<Options<C>>): void
+  dismiss(id?: string): void
+  confirm(options: Confirm<C>): Promise<boolean>
+  promise<T>(
+    task: Promise<T>,
+    messages: Presentation & {
+      loading: string
+      success: Message<T>
+      error: Message<unknown>
+      duration?: number
+    },
+  ): Promise<T>
+}
+export type Item<C> = Options<C> & {
+  id: string
+  revision: number
+  question?: Confirm<C>
+  leaving?: boolean
+  paused?: boolean
+}
+
+// All mutable state belongs to one provider, including timers and pending decisions.
+export function createStore<C>(defaults: () => Defaults<C>) {
+  let items: Item<C>[] = []
+  let sequence = 0
+  const listeners = new Set<() => void>()
+  const pending = new Map<string, (ok: boolean) => void>()
+  const timers = new Map<string, ReturnType<typeof setTimeout>>()
+  const remaining = new Map<string, number>()
+  const started = new Map<string, number>()
+  const holds = new Map<string, Set<string>>()
+  function emit(next: Item<C>[]) {
+    items = next
+    listeners.forEach((fn) => fn())
+  }
+  function stop(id: string) {
+    clearTimeout(timers.get(id))
+    timers.delete(id)
+    started.delete(id)
+  }
+  function schedule(item: Item<C>) {
+    const { id } = item
+    stop(id)
+    const delay = remaining.get(id)
+    if (item.paused || item.leaving || delay === undefined) return
+    started.set(id, performance.now())
+    timers.set(
+      id,
+      setTimeout(() => finish(id), Math.max(0, delay)),
+    )
+  }
+  function restart(item: Item<C>) {
+    const duration = item.question ? 0 : (item.duration ?? defaults().duration ?? 6000)
+    item.duration = duration
+    if (duration > 0 && Number.isFinite(duration)) remaining.set(item.id, duration)
+    else remaining.delete(item.id)
+    schedule(item)
+  }
+  function pause(id: string, reason: string, value: boolean) {
+    const item = items.find((i) => i.id === id)
+    if (!item || item.leaving) return
+    const reasons = holds.get(id)!
+    if (value) reasons.add(reason)
+    else reasons.delete(reason)
+    const paused = reasons.size > 0
+    if (paused === !!item.paused) return
+    const start = started.get(id)
+    if (start !== undefined) remaining.set(id, remaining.get(id)! - (performance.now() - start))
+    const next = { ...item, paused }
+    schedule(next)
+    emit(items.map((i) => (i === item ? next : i)))
+  }
+  function finish(id: string, ok = false) {
+    const item = items.find((i) => i.id === id)
+    if (!item || item.leaving) return
+    pending.get(id)?.(ok)
+    pending.delete(id)
+    stop(id)
+    remaining.delete(id)
+    holds.delete(id)
+    const remove = () => {
+      timers.delete(id)
+      emit(items.filter((i) => i.id !== id))
+    }
+    if (
+      (item.motion ?? defaults().motion) === 'none' ||
+      typeof window === 'undefined' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return remove()
+    timers.set(id, setTimeout(remove, 180))
+    emit(items.map((i) => (i === item ? { ...i, leaving: true } : i)))
+  }
+  function add(options: Options<C>, resolve?: (ok: boolean) => void) {
+    const id = String(++sequence)
+    const item: Item<C> = { ...options, id, revision: 0, question: resolve ? options : undefined }
+    if (resolve) pending.set(id, resolve)
+    holds.set(id, new Set())
+    if (typeof document !== 'undefined' && document.hidden) {
+      holds.get(id)!.add('hidden')
+      item.paused = true
+    }
+    restart(item)
+    emit([item, ...items])
+    return id
+  }
+  const api: API<C> = {
+    push: (options) => add(options),
+    confirm: (options) =>
+      new Promise((resolve) => {
+        if (defaults().turn === false) return resolve(false)
+        add(options, resolve)
+      }),
+    dismiss: (id) =>
+      items.forEach((item) => {
+        if (id === undefined || item.id === id) finish(item.id)
+      }),
+    update(id, patch) {
+      const item = items.find((i) => i.id === id)
+      if (!item || item.leaving) return
+      const next = { ...item, ...patch, id, revision: item.revision + 1 }
+      restart(next)
+      emit(items.map((i) => (i === item ? next : i)))
+    },
+    async promise(task, { loading, success, error, duration, ...view }) {
+      const id = add({ ...view, title: loading, type: ToastType.LOADING, duration: 0 })
+      return task.then(
+        (value) => {
+          api.update(id, {
+            title: typeof success === 'string' ? success : success(value),
+            type: ToastType.SUCCESS,
+            duration,
+          })
+          return value
+        },
+        (reason) => {
+          api.update(id, {
+            title: typeof error === 'string' ? error : error(reason),
+            type: ToastType.ERROR,
+            duration,
+          })
+          throw reason
+        },
+      )
+    },
+  }
+  return {
+    api,
+    finish,
+    pause,
+    snapshot: () => items,
+    subscribe(fn: () => void) {
+      listeners.add(fn)
+      return () => {
+        listeners.delete(fn)
+      }
+    },
+    dispose() {
+      pending.forEach((resolve) => resolve(false))
+      pending.clear()
+      timers.forEach((timer) => clearTimeout(timer))
+      timers.clear()
+      holds.clear()
+      remaining.clear()
+      started.clear()
+      items = []
+    },
+  }
+}
+export type Store<C> = ReturnType<typeof createStore<C>>

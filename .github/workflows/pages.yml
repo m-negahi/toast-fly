@@ -29,6 +29,8 @@ jobs:
       - run: pnpm site
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test
+      - if: matrix.react == 19
+        run: pnpm exec node tests/consumers.mjs
       - if: matrix.react == 19 && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v3
         with:

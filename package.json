@@ -12,7 +12,12 @@
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
     },
-    "./dist/style.css": "./dist/style.css"
+    "./dist/style.css": "./dist/style.css",
+    "./vue": {
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js",
+      "require": "./dist/vue.cjs"
+    }
   },
   "files": [
     "/dist"
@@ -26,7 +31,14 @@
     "notification",
     "rtl",
     "typescript",
-    "accessibility"
+    "accessibility",
+    "vue",
+    "ltr",
+    "vue3",
+    "react19",
+    "toast-notifications",
+    "promise",
+    "confirmation"
   ],
   "repository": {
     "type": "git",
@@ -37,13 +49,13 @@
     "build": "tsc --noEmit && vite build && tsc -p tsconfig.lib.json",
     "prepare": "npm run build",
     "preview": "vite preview",
-    "site": "vite build --mode site",
-    "test": "node tests/browser.mjs"
+    "site": "vite build --mode site && node scripts/prerender.mjs",
+    "test": "node --experimental-transform-types --test tests/*.test.mjs && node tests/browser.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.14.11",
-    "@types/react": "^19.0.1",
-    "@types/react-dom": "^19.0.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@typescript-eslint/eslint-plugin": "^7.15.0",
     "@typescript-eslint/parser": "^7.15.0",
     "@vitejs/plugin-react": "^4.3.1",
@@ -51,20 +63,33 @@
     "eslint-plugin-react-refresh": "^0.4.7",
     "typescript": "^5.2.2",
     "vite": "^5.3.4",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "playwright": "^1.55.1"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "playwright": "^1.55.1",
+    "vue": "3.5.48"
   },
   "packageManager": "pnpm@9.15.2+sha512.93e57b0126f0df74ce6bff29680394c0ba54ec47246b9cf321f0121d8d9bb03f750a705f24edc3c1180853afd7c2c3b94196d0a3d53d3e069d9e2793ef11f321",
-  "description": "Accessible React notifications with RTL layouts, promise updates and scoped CSS.",
+  "description": "TypeScript toast notifications for React and Vue with RTL and LTR support, confirmations, promises, keyboard controls and custom styles.",
   "license": "MIT",
   "homepage": "https://m-negahi.github.io/react-toast-fly/",
   "bugs": "https://github.com/m-negahi/react-toast-fly/issues",
   "peerDependencies": {
     "react": "^18.0.0 || ^19.0.0",
-    "react-dom": "^18.0.0 || ^19.0.0"
+    "react-dom": "^18.0.0 || ^19.0.0",
+    "vue": "^3.5.0"
   },
   "sideEffects": [
     "**/*.css"
-  ]
+  ],
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
+  }
 }

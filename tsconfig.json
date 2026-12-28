@@ -7,8 +7,6 @@
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "ESNext",
     "skipLibCheck": true,
-    "baseUrl": "./",
-    "paths": {"@/*": ["src/*"]},
 
     /* Bundler mode */
     "moduleResolution": "bundler",
@@ -29,6 +27,6 @@
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "index.ts", "src/Toast"],
+  "include": ["src", "vue.ts", "index.ts", "src/Toast"],
   "references": [{ "path": "./tsconfig.node.json" }]
 }

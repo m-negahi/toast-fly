@@ -1,0 +1,129 @@
+import { Progress, ToastType } from './core'
+import type { Defaults, Item, Store } from './core'
+
+const symbols = { info: 'i', success: '✓', warning: '!', error: '×', loading: '…' }
+interface Renderer<C, N> {
+  tag: (name: string, props: Record<string, unknown>, ...children: (N | string | null)[]) => N
+  component: (component: C) => N
+  classKey: string
+  enter: string
+  leave: string
+  focus: string
+  blur: string
+}
+export function regionProps<C>(items: Item<C>[], options: Defaults<C>) {
+  const rtl = options.direction !== 'ltr'
+  return {
+    role: 'region',
+    'aria-label': options.regionLabel ?? (rtl ? 'اعلان‌ها' : 'Notifications'),
+    dir: rtl ? 'rtl' : 'ltr',
+    'data-position': options.position ?? 'bottom-right',
+    'data-stack': String(options.isStacked ?? true),
+    hidden: !items.length || options.turn === false,
+  }
+}
+
+export function notice<C, N>(
+  renderer: Renderer<C, N>,
+  item: Item<C>,
+  options: Defaults<C>,
+  store: Store<C>,
+) {
+  const { tag: h, component, classKey: cls } = renderer
+  const {
+    id,
+    title,
+    content,
+    type = ToastType.INFO,
+    progress,
+    revision,
+    question,
+    duration = 0,
+  } = item
+  const rtl = options.direction !== 'ltr'
+  const icon = options[`${type}Icon`]
+  const timed = duration > 0 && Number.isFinite(duration)
+  const circle = timed && (progress === Progress.Both || progress === Progress.Circular)
+  const line = timed && (progress === Progress.Both || progress === Progress.Linear)
+  const pause = (reason: string, value: boolean) => () => store.pause(id, reason, value)
+  return h(
+    'div',
+    {
+      key: id,
+      [cls]: ['rtf-toast', options.className, item.className].filter(Boolean).join(' '),
+      'data-toast': id,
+      'data-type': type,
+      'data-paused': String(!!item.paused),
+      'data-leaving': String(!!item.leaving),
+      'data-motion': item.motion ?? options.motion ?? 'slide',
+      'aria-hidden': item.leaving ? 'true' : undefined,
+      style: { ...options.style, ...item.style, '--rtf-duration': duration + 'ms' },
+      [renderer.enter]: pause('hover', true),
+      [renderer.leave]: pause('hover', false),
+      [renderer.focus]: pause('focus', true),
+      [renderer.blur]: pause('focus', false),
+    },
+    h(
+      'span',
+      { [cls]: 'rtf-icon', 'aria-hidden': 'true' },
+      typeof icon === 'string'
+        ? h('img', { src: icon, alt: '' })
+        : icon
+          ? component(icon)
+          : symbols[type],
+    ),
+    h(
+      'div',
+      { role: type === ToastType.ERROR ? 'alert' : 'status', 'aria-atomic': 'true' },
+      h('strong', {}, title),
+      content
+        ? h(
+            'div',
+            { [cls]: 'rtf-detail' },
+            typeof content === 'string' ? content : component(content),
+          )
+        : null,
+    ),
+    h(
+      'button',
+      {
+        type: 'button',
+        [cls]: 'rtf-close',
+        'data-close': id,
+        disabled: item.leaving,
+        onClick: () => store.finish(id),
+        'aria-label': options.closeLabel ?? (rtl ? 'بستن اعلان' : 'Dismiss notification'),
+      },
+      '×',
+      circle
+        ? h(
+            'svg',
+            { key: revision, viewBox: '0 0 32 32', 'aria-hidden': 'true' },
+            h('circle', { cx: 16, cy: 16, r: 14, pathLength: 100 }),
+          )
+        : null,
+    ),
+    question
+      ? h(
+          'div',
+          { [cls]: 'rtf-actions', role: 'group', 'aria-label': title },
+          h(
+            'button',
+            { type: 'button', disabled: item.leaving, onClick: () => store.finish(id) },
+            question.cancelLabel ?? (rtl ? 'انصراف' : 'Cancel'),
+          ),
+          h(
+            'button',
+            {
+              type: 'button',
+              disabled: item.leaving,
+              'data-confirm': '',
+              onClick: () => store.finish(id, true),
+            },
+            question.confirmLabel ?? (rtl ? 'تأیید' : 'Confirm'),
+          ),
+        )
+      : null,
+    line ? h('span', { key: revision, [cls]: 'rtf-bar', 'aria-hidden': 'true' }) : null,
+  )
+}

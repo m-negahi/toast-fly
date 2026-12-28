@@ -27,6 +27,7 @@ jobs:
       - run: pnpm site
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test
+      - run: pnpm exec node tests/consumers.mjs
       - name: Check packaged entry points
         run: |
           npm pack --ignore-scripts
@@ -38,6 +39,9 @@ jobs:
           test -s dist/style.css
           node -e "const { ToastProvider, useToast } = require('.'); if (!ToastProvider || !useToast) process.exit(1)"
           node --input-type=module -e "import { ToastProvider, useToast } from 'react-toast-fly'"
+          node -e "if (!require('react-toast-fly/vue').ToastProvider) process.exit(1)"
+          node --input-type=module -e "import { ToastProvider, useToast } from 'react-toast-fly/vue'"
+          test -s dist/vue.d.ts
       - uses: actions/upload-artifact@v4
         with:
           name: package
