@@ -1,5 +1,5 @@
 import { Directory } from './Guides'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ToastProvider } from '../index'
 import type { Position } from '../index'
 
@@ -16,7 +16,7 @@ const positions: Position[] = [
 ]
 import { Playground } from './Playground'
 import { Code } from './Code'
-const npmUrl = 'https://www.npmjs.com/package/react-toast-fly'
+const legacy = 'https://www.npmjs.com/package/react-toast-fly'
 const commands = { npm: 'npm install', pnpm: 'pnpm add', Yarn: 'yarn add', Bun: 'bun add' }
 const vueIntro = `<!-- App.vue -->
 <script setup lang="ts">
@@ -57,6 +57,16 @@ export default function App() {
   )
 }`
 export default function App() {
+  const [published, setPublished] = useState(false)
+  const npmUrl = published ? 'https://www.npmjs.com/package/@spirket/toast-fly' : legacy
+  const installTarget = published ? '@spirket/toast-fly' : 'https://spirket.github.io/toast-fly/preview.tgz'
+  useEffect(() => {
+    if (location.origin === 'https://spirket.github.io') {
+      fetch('/npm-packages.json').then(res => res.json())
+        .then(names => setPublished(names.includes('@spirket/toast-fly')))
+        .catch(() => { /* Keep the downloadable build when offline. */ })
+    }
+  }, [])
   const [framework, setFramework] = useState<'React' | 'Vue'>('React')
   const [manager, setManager] = useState<keyof typeof commands>('npm')
   const [direction, setDirection] = useState<'rtl' | 'ltr'>('ltr')
@@ -73,7 +83,7 @@ export default function App() {
         <nav>
           <a href="#play">Playground</a>
           <a href="#docs">Docs</a>
-          <a href={npmUrl}>npm ↗</a>
+          <a href={npmUrl}>{published ? "npm" : "npm 0.x"} ↗</a>
           <a href={github}>GitHub ↗</a>
         </nav>
       </header>
@@ -174,10 +184,10 @@ export default function App() {
           <small>02 / QUICK START</small>
           <h2>Mount once, call anywhere inside.</h2>
           <p>
-            Install the v1 preview from the tested build on GitHub Pages. For the
+            Choose a package manager to install Toast Fly. For the
             previous release, see the <a href={github + '/blob/12cb2c0/README.md'}>0.x guide</a>.
           </p>
-          <a href={npmUrl}>View react-toast-fly 0.x on npm ↗</a>
+          <a href={npmUrl}>{published ? 'View @spirket/toast-fly on npm ↗' : 'View react-toast-fly 0.x on npm ↗'}</a>
           <div className="variants">
             {(Object.keys(commands) as (keyof typeof commands)[]).map((name) => (
               <button key={name} onClick={() => setManager(name)} aria-pressed={name === manager}>
@@ -185,7 +195,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          <Code text={commands[manager] + ' https://spirket.github.io/toast-fly/preview.tgz'} />
+          <Code text={commands[manager] + ' ' + installTarget} />
           <div className="variants">
             {(['React', 'Vue'] as const).map((f) => (
               <button key={f} onClick={() => setFramework(f)} aria-pressed={framework === f}>
@@ -317,7 +327,7 @@ if (approved) await save()`}
       </main>
       <footer>
         Toast Fly · MIT <a href="https://github.com/m-negahi">Morteza Negahi ↗</a>
-        <a href="https://www.npmjs.com/package/react-toast-fly">npm ↗</a>
+        <a href={npmUrl}>{published ? "npm" : "npm 0.x"} ↗</a>
       </footer>
     </ToastProvider>
   )
