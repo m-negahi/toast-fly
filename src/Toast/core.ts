@@ -21,6 +21,9 @@ export interface Presentation {
 }
 export interface Options<C> extends Presentation {
   title: string
+  dedupeKey?: string
+  onUndo?: () => void
+  undoLabel?: string
   content?: string | C
   icon?: string | C
   type?: ToastType
@@ -33,6 +36,8 @@ export interface Defaults<C> extends Presentation {
   duration?: number
   isStacked?: boolean
   turn?: boolean
+  maxVisible?: number
+  swipe?: boolean
   infoIcon?: C | string
   errorIcon?: C | string
   successIcon?: C | string
@@ -41,7 +46,7 @@ export interface Defaults<C> extends Presentation {
   closeLabel?: string
   regionLabel?: string
 }
-export interface Confirm<C> extends Omit<Options<C>, 'duration' | 'progress'> {
+export interface Confirm<C> extends Omit<Options<C>, 'duration' | 'progress' | 'dedupeKey' | 'onUndo' | 'undoLabel'> {
   confirmLabel?: string
   cancelLabel?: string
 }
@@ -49,6 +54,7 @@ type Message<T> = string | ((value: T) => string)
 export interface API<C> {
   push(options: Options<C>): string
   update(id: string, patch: Partial<Options<C>>): void
+  clearQueue(): void
   dismiss(id?: string): void
   confirm(options: Confirm<C>): Promise<boolean>
   promise<T>(
@@ -72,6 +78,7 @@ export type Item<C> = Options<C> & {
 // All mutable state belongs to one provider, including timers and pending decisions.
 export function createStore<C>(defaults: () => Defaults<C>) {
   let items: Item<C>[] = []
+  const queue: Item<C>[] = []
   let sequence = 0
   const listeners = new Set<() => void>()
   const pending = new Map<string, (ok: boolean) => void>()
@@ -120,6 +127,21 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     schedule(next)
     emit(items.map((i) => (i === item ? next : i)))
   }
+  function drain(visible = items) {
+    const limit = defaults().maxVisible
+    const cap = limit && Number.isInteger(limit) && limit > 0 ? limit : Infinity
+    while (queue.length && visible.length < cap) {
+      const item = queue.shift()!
+      holds.set(item.id, new Set())
+      if (typeof document !== 'undefined' && document.hidden) {
+        holds.get(item.id)!.add('hidden')
+        item.paused = true
+      }
+      restart(item)
+      visible = [item, ...visible]
+    }
+    if (visible !== items) emit(visible)
+  }
   function finish(id: string, ok = false) {
     const item = items.find((i) => i.id === id)
     if (!item || item.leaving) return
@@ -130,7 +152,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     holds.delete(id)
     const remove = () => {
       timers.delete(id)
-      emit(items.filter((i) => i.id !== id))
+      drain(items.filter((i) => i.id !== id))
     }
     if (
       (item.motion ?? defaults().motion) === 'none' ||
@@ -145,27 +167,49 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     const id = String(++sequence)
     const item: Item<C> = { ...options, id, revision: 0, question: resolve ? options : undefined }
     if (resolve) pending.set(id, resolve)
-    holds.set(id, new Set())
-    if (typeof document !== 'undefined' && document.hidden) {
-      holds.get(id)!.add('hidden')
-      item.paused = true
-    }
-    restart(item)
-    emit([item, ...items])
+    queue.push(item)
+    drain()
     return id
   }
   const api: API<C> = {
-    push: (options) => add(options),
+    push(options) {
+      const key = options.dedupeKey
+      if (key !== undefined) {
+        const match = (i: Item<C>) => !i.leaving && i.dedupeKey === key
+        const existing = items.find(match) ?? queue.find(match)
+        if (existing) return existing.id
+      }
+      return add(options)
+    },
+    clearQueue() {
+      for (const { id } of queue.splice(0)) {
+        pending.get(id)?.(false)
+        pending.delete(id)
+      }
+    },
     confirm: (options) =>
       new Promise((resolve) => {
         if (defaults().turn === false) return resolve(false)
         add(options, resolve)
       }),
-    dismiss: (id) =>
-      items.forEach((item) => {
-        if (id === undefined || item.id === id) finish(item.id)
-      }),
+    dismiss(id) {
+      if (id === undefined) {
+        api.clearQueue()
+        items.forEach(item => finish(item.id))
+        return
+      }
+      const index = queue.findIndex(i => i.id === id)
+      if (index < 0) return finish(id)
+      queue.splice(index, 1)
+      pending.get(id)?.(false)
+      pending.delete(id)
+    },
     update(id, patch) {
+      const index = queue.findIndex(i => i.id === id)
+      if (index >= 0) {
+        queue[index] = { ...queue[index], ...patch, id }
+        return
+      }
       const item = items.find((i) => i.id === id)
       if (!item || item.leaving) return
       const next = { ...item, ...patch, id, revision: item.revision + 1 }
@@ -198,6 +242,13 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     api,
     finish,
     pause,
+    refresh: () => drain(),
+    undo(id: string) {
+      const item = items.find(i => i.id === id && !i.leaving)
+      if (!item?.onUndo || item.question) return
+      finish(id)
+      item.onUndo()
+    },
     snapshot: () => items,
     subscribe(fn: () => void) {
       listeners.add(fn)
@@ -208,6 +259,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     dispose() {
       pending.forEach((resolve) => resolve(false))
       pending.clear()
+      queue.length = 0
       timers.forEach((timer) => clearTimeout(timer))
       timers.clear()
       holds.clear()

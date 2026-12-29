@@ -64,9 +64,15 @@ if (confirmed) await publishChanges()`],
   error: 'Could not save'
 })`],
   'examples/animations': ['Motion and progress', 'Choose slide, pop, fade or none. Timers pause when the notification is hovered or focused. Reduced motion disables movement and progress animations.', `toast.push({ title: 'Uploaded', motion: 'pop', progress: Progress.Both })`],
-  api: ['Toast API reference', 'Call useToast inside a provider. push returns an ID. update applies a patch and restarts the timer. dismiss removes one ID or clears all. confirm and promise return promises.', `const id = toast.push({ title: 'Uploading', duration: 0 })
+  api: ['Toast API reference', 'Call useToast inside a provider. push returns an ID. update applies a patch and restarts the timer. dismiss removes one ID or clears all. confirm and promise return promises. Use globalOption.maxVisible to queue overflow and globalOption.swipe to toggle horizontal dismissal. A matching dedupeKey reuses the active or waiting ID.', `const id = toast.push({ title: 'Uploading', duration: 0 })
 toast.update(id, { title: 'Finishing' })
-toast.dismiss(id)`],
+toast.dismiss(id)
+
+// In a child of a provider with globalOption set to { maxVisible: 3 }
+toast.push({ title: 'Archived', dedupeKey: 'archive-42',
+  undoLabel: 'Restore', onUndo: () => console.log('Restore item 42') })
+// Drop waiting notifications only
+toast.clearQueue()`],
   customization: ['Themes and custom styles', 'Use className for stylesheet rules and style for inline properties. Local values override globalOption. Set direction to rtl or ltr independently of position.', `toast.push({
   title: 'Ready',
   style: { '--rtf-bg': '#17233c', '--rtf-fg': '#fff', borderRadius: '20px' }
@@ -102,7 +108,7 @@ export function Guide({topic}:{topic:Topic}) {
   const [title,lead,code] = snippets[topic]
   const [framework,setFramework]=useState<'React'|'Vue'>('React')
   const [direction,setDirection]=useState<'ltr'|'rtl'>('ltr')
-  const options={direction,position:'bottom-right',isStacked:true} as const
+  const options={direction,position:'bottom-right',isStacked:true,maxVisible:3,swipe:true} as const
   return <ToastProvider globalOption={options}>
     <header><a className="brand" href="./"><img src="plane.svg" width="36" alt=""/>Toast Fly</a>
       <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a></nav>

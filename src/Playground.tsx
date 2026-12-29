@@ -10,6 +10,8 @@ type Props = {
   direction: 'rtl' | 'ltr'
   position: Position
   isStacked: boolean
+  maxVisible: number
+  swipe: boolean
 }
 const variants = ['Success', 'Info', 'Warning', 'Error', 'Promise', 'Confirm'] as const
 const themes = {
@@ -19,14 +21,14 @@ const themes = {
 }
 
 // Mount a real Vue application for the Vue playground.
-function useAdapter({ framework, direction, position, isStacked }: Props) {
+function useAdapter({ framework, direction, position, isStacked, maxVisible, swipe }: Props) {
   const react = useToast()
   const root = useRef<HTMLDivElement>(null)
   const [vue, setVue] = useState<ReturnType<typeof useVueToast>>()
-  const [options] = useState(() => shallowRef({ direction, position, isStacked }))
+  const [options] = useState(() => shallowRef({ direction, position, isStacked, maxVisible, swipe }))
   useEffect(() => {
-    options.value = { direction, position, isStacked }
-  }, [options, direction, position, isStacked])
+    options.value = { direction, position, isStacked, maxVisible, swipe }
+  }, [options, direction, position, isStacked, maxVisible, swipe])
   useEffect(() => {
     if (framework === 'React') return () => react.dismiss()
     const Child = {
@@ -56,6 +58,8 @@ export function Playground(props: Props) {
   const [custom, setCustom] = useState(false)
   const [radius, setRadius] = useState(16)
   const [body, setBody] = useState('')
+  const [undo, setUndo] = useState(false)
+  const [dedupe, setDedupe] = useState(false)
   const [useIcon, setUseIcon] = useState(false)
   const [answer, setAnswer] = useState('')
   const rtl = props.direction === 'rtl'
@@ -99,7 +103,10 @@ export function Playground(props: Props) {
     cancelLabel: rtl ? 'انصراف' : 'Cancel',
     ...view,
   }
-  const config = { ...details, title, type: variant.toLowerCase() as ToastType, duration, progress, ...view }
+  const config = {
+    ...(dedupe && { dedupeKey: variant }),
+    ...(undo && { onUndo: () => setAnswer(rtl ? 'بازگردانده شد' : 'Changes undone') }),
+    ...details, title, type: variant.toLowerCase() as ToastType, duration, progress, ...view }
   async function show() {
     if (!toast) return
     if (isConfirm) {
@@ -108,19 +115,25 @@ export function Playground(props: Props) {
       setAnswer(ok ? (rtl ? 'تأیید شد' : 'Confirmed') : rtl ? 'لغو شد' : 'Cancelled')
     } else if (isPromise) {
       await toast.promise(new Promise((resolve) => setTimeout(resolve, 1400)), messages)
-    } else last.current = toast.push(config)
+    } else {
+      setAnswer('')
+      last.current = toast.push(config)
+    }
   }
   const path = '@spirket/toast-fly/' + props.framework.toLowerCase()
   const code =
     "import { useToast, ToastType, Progress } from '" +
     path +
     "'\n\n// Inside a component below ToastProvider\nconst toast = useToast()\n\n// Inside your async handler\n" +
+    '// Provider globalOption: ' + JSON.stringify({maxVisible: props.maxVisible, swipe: props.swipe}) + '\n' +
     (isPromise
       ? 'await toast.promise(save(), '
       : isConfirm
         ? 'const ok = await toast.confirm('
         : 'const id = toast.push(') +
-    JSON.stringify(isPromise ? messages : isConfirm ? question : config, null, 2)
+    JSON.stringify(isPromise ? messages : isConfirm ? question : config, (key, value) =>
+      key === 'onUndo' ? '__undo__' : value, 2)
+      .replace('"onUndo": "__undo__"', '"onUndo": () => console.log("Undo")')
       .replace(/"type": "(\w+)"/, (_, type) => '"type": ToastType.' + type.toUpperCase())
       .replace(
         /"progress": "(\w+)"/,
@@ -213,6 +226,10 @@ export function Playground(props: Props) {
             />
           </label>
         </div>
+        {!isPromise && !isConfirm && <>
+          <label className="check"><input type="checkbox" checked={dedupe} onChange={e => setDedupe(e.target.checked)} />Prevent duplicates</label>
+          <label className="check"><input type="checkbox" checked={undo} onChange={e => setUndo(e.target.checked)} />Offer Undo</label>
+        </>}
         <div className="actions">
           <button className="cta" disabled={!toast} onClick={show}>
             Show toast
@@ -237,7 +254,7 @@ export function Playground(props: Props) {
             Reset style
           </button>
         </div>
-        {isConfirm && <output>{answer}</output>}
+        {(isConfirm || answer) && <output>{answer}</output>}
         <p>
           Press <kbd>F8</kbd> to focus, then <kbd>Esc</kbd> to dismiss.
         </p>

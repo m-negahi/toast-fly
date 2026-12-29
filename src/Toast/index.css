@@ -296,3 +296,6 @@
   outline-offset: 2px;
   outline-color: var(--rtf-fg, #17233c);
 }
+.rtf-region[data-swipe='true'] .rtf-toast {
+  touch-action: pan-y pinch-zoom;
+}

@@ -45,6 +45,7 @@ export function ToastProvider({
   const options = useRef(globalOption)
   options.current = globalOption
   const [store] = useState(() => createStore<ComponentType>(() => options.current))
+  useEffect(store.refresh, [store, globalOption.maxVisible])
   const items = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot)
   const region = useRef<HTMLDivElement>(null)
   useEffect(() => connect(region.current!, store), [store])

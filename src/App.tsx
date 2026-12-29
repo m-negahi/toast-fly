@@ -62,7 +62,9 @@ export default function App() {
   const [direction, setDirection] = useState<'rtl' | 'ltr'>('ltr')
   const [position, setPosition] = useState<Position>('bottom-right')
   const [isStacked, setStacked] = useState(true)
-  const options = { direction, position, isStacked }
+  const [maxVisible, setLimit] = useState(3)
+  const [swipe, setSwipe] = useState(true)
+  const options = { direction, position, isStacked, maxVisible, swipe }
   return (
     <ToastProvider globalOption={options}>
       <header>
@@ -167,6 +169,14 @@ export default function App() {
                 Stack notifications
               </label>
             </div>
+            <div className="settings">
+              <label>Visible limit
+                <select value={maxVisible} onChange={e => setLimit(Number(e.target.value))}>
+                  {[1, 2, 3, 5, 0].map(n => <option key={n} value={n}>{n || 'Unlimited'}</option>)}
+                </select>
+              </label>
+              <label className="check"><input type="checkbox" checked={swipe} onChange={e => setSwipe(e.target.checked)} />Swipe to dismiss</label>
+            </div>
             <Playground key={framework} framework={framework} {...options} />
           </div>
         </section>
@@ -243,6 +253,9 @@ function saved() {
     icon: Check
   })
 }`} />
+          <h3>Queue, duplicate messages and Undo</h3>
+          <p>Set maxVisible on globalOption to queue overflow in arrival order. Timers start when a toast appears. Call toast.clearQueue() to discard waiting messages. Swipe horizontally across 35% of a card to dismiss it, or set swipe to false.</p>
+          <p>Pass dedupeKey to push to reuse a visible or queued notification. Use onUndo to restore application state. Closing a toast never runs Undo.</p>
           <p>Try Body and Custom SVG icon in the playground. Choose Confirm to test both actions.</p>
           <h3 id="confirm">Ask before saving</h3>
           <p>

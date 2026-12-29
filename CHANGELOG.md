@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.0
+
+- Add provider-scoped duplicate keys, a FIFO waiting queue, swipe dismissal and an Undo callback in React and Vue.
+
 ## 1.0.2
 
 - Add a visual guide to variants and themes, with direct links to npm and the playground.

@@ -11,9 +11,30 @@ Show notifications in either text direction. Update a pending request in place, 
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
 [![npm version](https://img.shields.io/npm/v/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly)
 
-![Package archive](https://img.shields.io/badge/archive-under%2016%20KiB-2256ad)
+![Package archive](https://img.shields.io/badge/archive-under%2018%20KiB-2256ad)
 
 [![Success, error, confirmation and custom icon notifications in Light, Midnight and Peach](https://spirket.github.io/package-media/toast-fly-variants.png)](https://spirket.github.io/toast-fly/#play)
+
+## Queue, swipe and Undo
+
+Set `globalOption={{ maxVisible: 3, swipe: true }}` in React or `:global-option="{ maxVisible: 3, swipe: true }"` in Vue. Both providers expose the same API.
+
+```ts
+function archive(id: string, restore: (id: string) => void) {
+  return toast.push({
+    title: 'Message archived',
+    dedupeKey: 'archive-' + id,
+    undoLabel: 'Undo',
+    onUndo: () => restore(id),
+    duration: 8000,
+  })
+}
+```
+
+- A second push with the same key returns the existing ID without restarting its timer. Use `toast.update(id, patch)` to change it. Keys are local to a provider. Confirmations and tracked promises remain independent.
+- A positive integer limit queues overflow in arrival order. Omit the limit or use zero for unlimited display. Reducing the limit lets existing cards finish. Increasing it drains waiting cards. Timers start on display.
+- `toast.dismiss(id)` also removes a waiting card. `toast.clearQueue()` drops only waiting cards. `toast.dismiss()` clears both groups. Discarded confirmations resolve to false.
+- Drag horizontally across 35% of a card in either direction to close it. Set `swipe: false` to opt out. Buttons and links retain their usual behavior. Undo runs once only on explicit activation. Your callback restores the data.
 
 ## Getting started
 

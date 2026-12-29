@@ -18,6 +18,7 @@ export function regionProps<C>(items: Item<C>[], options: Defaults<C>) {
     'aria-label': options.regionLabel ?? (rtl ? 'اعلان‌ها' : 'Notifications'),
     dir: rtl ? 'rtl' : 'ltr',
     'data-position': options.position ?? 'bottom-right',
+    'data-swipe': String(options.swipe !== false),
     'data-stack': String(options.isStacked ?? true),
     hidden: !items.length || options.turn === false,
   }
@@ -123,6 +124,11 @@ export function notice<C, N>(
             question.confirmLabel ?? (rtl ? 'تأیید' : 'Confirm'),
           ),
         )
+      : null,
+    item.onUndo && !question
+      ? h('div', { [cls]: 'rtf-actions' },
+          h('button', { type: 'button', disabled: item.leaving, onClick: () => store.undo(id) },
+            item.undoLabel ?? (rtl ? 'واگرد' : 'Undo')))
       : null,
     line ? h('span', { key: revision, [cls]: 'rtf-bar', 'aria-hidden': 'true' }) : null,
   )

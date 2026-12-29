@@ -1,4 +1,4 @@
-import { defineComponent, h, inject, onMounted, onUnmounted, provide, ref, shallowRef } from 'vue'
+import { defineComponent, h, inject, onMounted, onUnmounted, provide, ref, shallowRef, watch } from 'vue'
 import type { Component, InjectionKey, PropType, VNodeChild } from 'vue'
 import { createStore } from './src/Toast/core'
 import type { API, Defaults, Options, Confirm } from './src/Toast/core'
@@ -32,6 +32,7 @@ export const ToastProvider = defineComponent({
   props: { globalOption: { type: Object as PropType<GlobalOptions>, default: () => ({}) } },
   setup(props, { slots }) {
     const store = createStore<Component>(() => props.globalOption)
+    watch(() => props.globalOption.maxVisible, store.refresh)
     const items = shallowRef(store.snapshot())
     const region = ref<HTMLElement>()
     provide(key, store.api)
