@@ -4,7 +4,7 @@
 
 Show notifications in either text direction. Update a pending request in place, ask for confirmation, or let users dismiss a stack with the keyboard.
 
-[Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://github.com/m-negahi/toast-fly#reference) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
+[Website](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://spirket.github.io/toast-fly/api/) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
 
 [![Tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/m-negahi/toast-fly/blob/main/LICENSE)
