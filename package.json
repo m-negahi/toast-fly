@@ -102,5 +102,6 @@
     "vue": {
       "optional": true
     }
-  }
+  },
+  "author": "Morteza Negahi"
 }

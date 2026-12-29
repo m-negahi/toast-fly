@@ -1,0 +1,8 @@
+# Changelog
+
+## 1.0.0
+
+- Added React, Vue and framework-independent entry points with shared TypeScript types.
+- Added confirmations, promise updates, custom icons, message bodies and theme variables.
+- Improved RTL layout, keyboard access and hover behavior across stacked notifications.
+- Moved the package to `@spirket/toast-fly`. The original `react-toast-fly` 0.x package remains React-only.

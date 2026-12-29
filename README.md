@@ -1,30 +1,30 @@
-<p align="center"><img src="https://raw.githubusercontent.com/m-negahi/toast-fly/main/public/plane.svg" width="72" alt=""></p>
+[![Toast Fly for React and Vue](https://spirket.github.io/package-media/toast-fly.gif)](https://spirket.github.io/toast-fly/#play)
 
 # Toast Fly
 
-**TypeScript toast notifications for React and Vue, with RTL and LTR support.** Update an existing message, follow an asynchronous operation, or close a stack from the keyboard. Ships with scoped CSS and TypeScript declarations.
+Show notifications in either text direction. Update a pending request in place, ask for confirmation, or let users dismiss a stack with the keyboard.
 
-[Interactive playground](https://spirket.github.io/toast-fly/) · [npm · React 0.x](https://www.npmjs.com/package/react-toast-fly) · [Report an issue](https://github.com/m-negahi/toast-fly/issues) · [MIT](LICENSE)
+[Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://github.com/m-negahi/toast-fly#reference) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
 
-![Browser tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)
-![React 0.x on npm](https://img.shields.io/npm/v/react-toast-fly?label=React%200.x)
+[![Tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml)
+[![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/m-negahi/toast-fly/blob/main/LICENSE)
+![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
+![Preview](https://img.shields.io/badge/preview-1.0.0-365575)
 
-[![Toast Fly playground with LTR and RTL notifications](https://spirket.github.io/toast-fly/preview.png)](https://spirket.github.io/toast-fly/#play)
-
-[Install](#getting-started) · [React](#react) · [Vue](#vue) · [Confirmation](#confirmation) · [Styling](#styling) · [API](#reference)
+![Package archive](https://img.shields.io/badge/archive-under%2016%20KiB-2256ad)
 
 ## Getting started
 
-This branch previews v1. The existing npm release is React-only. [Read the 0.x guide](https://github.com/m-negahi/toast-fly/blob/12cb2c0/README.md) for the earlier API.
+Install the preview from Spirket with your preferred package manager.
 
-For the v1 preview, install the tested tarball from this project’s GitHub Pages site. Choose one command.
-
-| Package manager | Install |
+| Package manager | Command |
 | --- | --- |
 | npm | `npm install https://spirket.github.io/toast-fly/preview.tgz` |
 | pnpm | `pnpm add https://spirket.github.io/toast-fly/preview.tgz` |
 | Yarn | `yarn add https://spirket.github.io/toast-fly/preview.tgz` |
 | Bun | `bun add https://spirket.github.io/toast-fly/preview.tgz` |
+
+Moving from [react-toast-fly 0.x](https://www.npmjs.com/package/react-toast-fly)? Follow the [migration guide](#migrating-from-0x).
 
 Install only the framework you use. Both entry points support ESM, CommonJS and TypeScript. Import `@spirket/toast-fly/dist/style.css` once. The CSS is scoped and requires no Tailwind setup.
 
