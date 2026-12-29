@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.1
+
+- Link directly to the npm package and show installation commands for npm, pnpm, Yarn and Bun.
+- Publish tested archives through GitHub Actions with npm provenance.
+
 ## 1.0.0
 
 - Added React, Vue and framework-independent entry points with shared TypeScript types.

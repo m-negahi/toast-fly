@@ -4,7 +4,7 @@ import { Code } from './Code'
 import { Playground } from './Playground'
 
 const snippets = {
-  installation: ['Install Toast Fly', 'Use the tested preview in your React or Vue project. Import the stylesheet once, then mount a provider above the components that call useToast.', `npm install https://spirket.github.io/toast-fly/preview.tgz`],
+  installation: ['Install Toast Fly', 'Install Toast Fly in your React or Vue project. Import the stylesheet once, then mount a provider above the components that call useToast.', `npm install @spirket/toast-fly`],
   react: ['React toast notifications', 'React 18 and 19 use the same provider and hook. In Next.js, place this example in a client component.', `'use client'
 import { ToastProvider, useToast } from '@spirket/toast-fly/react'
 import '@spirket/toast-fly/dist/style.css'
@@ -71,9 +71,9 @@ toast.dismiss(id)`],
   title: 'Ready',
   style: { '--rtf-bg': '#17233c', '--rtf-fg': '#fff', borderRadius: '20px' }
 })`],
-  migration: ['Migrate from react-toast-fly', 'Install the preview first. Replace the old React and stylesheet imports below, check the provider options and remove the previous dependency after testing. Tailwind scanning is no longer required.', `import { ToastProvider, useToast } from '@spirket/toast-fly/react'
+  migration: ['Migrate from react-toast-fly', 'Install @spirket/toast-fly first. Replace the old React and stylesheet imports below, check the provider options and remove the previous dependency after testing. Tailwind scanning is no longer required.', `import { ToastProvider, useToast } from '@spirket/toast-fly/react'
 import '@spirket/toast-fly/dist/style.css'`],
-  changelog: ['Changelog', 'The v1 preview adds separate React, Vue and core entry points, scoped CSS, confirmations, promise updates and keyboard controls. The 0.x line remains available on npm for React applications.', '']
+  changelog: ['Changelog', 'Version 1 adds separate React, Vue and core entry points, scoped CSS, confirmations, promise updates and keyboard controls. The 0.x line remains available on npm for React applications.', '']
 } as const
 
 export type Topic = keyof typeof snippets
@@ -108,7 +108,7 @@ export function Guide({topic}:{topic:Topic}) {
       <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a></nav>
     </header>
     <main>
-      <section><small>TOAST FLY / V1 PREVIEW</small><h1>{title}</h1><p>{lead}</p>
+      <section><small>TOAST FLY / V1</small><h1>{title}</h1><p>{lead}</p>
         {topic==='playground'&&<div className="panel"><div className="settings">
           <label>Framework<select value={framework} onChange={e=>setFramework(e.target.value as 'React'|'Vue')}><option>React</option><option>Vue</option></select></label>
           <label>Direction<select value={direction} onChange={e=>setDirection(e.target.value as 'rtl'|'ltr')}><option value="ltr">LTR</option><option value="rtl">RTL</option></select></label>

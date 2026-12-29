@@ -9,20 +9,20 @@ Show notifications in either text direction. Update a pending request in place, 
 [![Tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/m-negahi/toast-fly/blob/main/LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
-![Preview](https://img.shields.io/badge/preview-1.0.0-365575)
+[![npm version](https://img.shields.io/npm/v/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly)
 
 ![Package archive](https://img.shields.io/badge/archive-under%2016%20KiB-2256ad)
 
 ## Getting started
 
-Install the preview from Spirket with your preferred package manager.
+Install `@spirket/toast-fly` with your preferred package manager.
 
 | Package manager | Command |
 | --- | --- |
-| npm | `npm install https://spirket.github.io/toast-fly/preview.tgz` |
-| pnpm | `pnpm add https://spirket.github.io/toast-fly/preview.tgz` |
-| Yarn | `yarn add https://spirket.github.io/toast-fly/preview.tgz` |
-| Bun | `bun add https://spirket.github.io/toast-fly/preview.tgz` |
+| npm | `npm install @spirket/toast-fly` |
+| pnpm | `pnpm add @spirket/toast-fly` |
+| Yarn | `yarn add @spirket/toast-fly` |
+| Bun | `bun add @spirket/toast-fly` |
 
 Moving from [react-toast-fly 0.x](https://www.npmjs.com/package/react-toast-fly)? Follow the [migration guide](#migrating-from-0x).
 
