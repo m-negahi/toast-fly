@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.2
+
+- Add a visual guide to variants and themes, with direct links to npm and the playground.
+
 ## 1.0.1
 
 - Link directly to the npm package and show installation commands for npm, pnpm, Yarn and Bun.

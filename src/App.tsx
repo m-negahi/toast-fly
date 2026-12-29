@@ -170,6 +170,7 @@ export default function App() {
             <Playground key={framework} framework={framework} {...options} />
           </div>
         </section>
+        <img src="https://spirket.github.io/package-media/toast-fly-variants.png" alt="Success, error, confirmation and custom icon notifications in Light, Midnight and Peach" loading="lazy" width="1470" height="792" style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 24 }} />
         <section id="docs">
           <small>02 / QUICK START</small>
           <h2>Mount once, call anywhere inside.</h2>

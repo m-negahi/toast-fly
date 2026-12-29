@@ -13,6 +13,8 @@ Show notifications in either text direction. Update a pending request in place, 
 
 ![Package archive](https://img.shields.io/badge/archive-under%2016%20KiB-2256ad)
 
+[![Success, error, confirmation and custom icon notifications in Light, Midnight and Peach](https://spirket.github.io/package-media/toast-fly-variants.png)](https://spirket.github.io/toast-fly/#play)
+
 ## Getting started
 
 Install `@spirket/toast-fly` with your preferred package manager.
