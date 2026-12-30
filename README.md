@@ -1,8 +1,8 @@
 [![Toast Fly for React and Vue](https://spirket.github.io/package-media/toast-fly.gif)](https://spirket.github.io/toast-fly/#play)
 
-# Toast Fly
+# Toast Fly — Toast notifications for React and Vue
 
-Show notifications in either text direction. Update a pending request in place, ask for confirmation, or let users dismiss a stack with the keyboard.
+Toast Fly is a TypeScript notification library for React and Vue with RTL and LTR layouts. Update a single toast as a promise settles, ask for confirmation or let users dismiss notifications with the keyboard.
 
 [Website](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://spirket.github.io/toast-fly/api/) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
 
