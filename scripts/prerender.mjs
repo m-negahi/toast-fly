@@ -2,6 +2,7 @@ import { createServer } from 'vite'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { readFile,writeFile,mkdir } from 'node:fs/promises'
+import { guide } from './guide.mjs'
 
 const vite=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'})
 try {
@@ -25,5 +26,10 @@ try {
       .replace(/property="og:title" content="[^"]+/,'property="og:title" content="'+name+' | Toast Fly')
     await writeFile(folder+'index.html',render(template,Guide,slug))
   }
+  // The Persian guide is README.fa.md as one page.
+  await mkdir('site-dist/fa',{recursive:true})
+  const css=html.match(/href="[^"]*?(assets\/[^"]+\.css)"/)[1]
+  await writeFile('site-dist/fa/index.html',guide(await readFile('README.fa.md','utf8'),css))
+  urls.push(base+'fa/')
   await writeFile('site-dist/sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
 } finally { await vite.close() }

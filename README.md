@@ -4,7 +4,7 @@
 
 Toast Fly is a TypeScript notification library for React and Vue with RTL and LTR layouts. Update a single toast as a promise settles, ask for confirmation or let users dismiss notifications with the keyboard.
 
-[Website](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://spirket.github.io/toast-fly/api/) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
+[راهنمای فارسی](https://github.com/m-negahi/toast-fly/blob/main/README.fa.md) · [Website](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://spirket.github.io/toast-fly/api/) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
 
 [![Tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml)
 [![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/m-negahi/toast-fly/blob/main/LICENSE)

@@ -1,4 +1,5 @@
 import { Directory } from './Guides'
+import { Packages, Persian, Spirket } from './Links'
 import { useEffect, useState } from 'react'
 import { version } from '../package.json'
 import { ToastProvider } from '../index'
@@ -72,16 +73,21 @@ export default function App() {
   return (
     <ToastProvider globalOption={options}>
       <header>
-        <a className="brand" href="#home">
-          <img src="./plane.svg" width="36" alt="" />
-          Toast Fly
-        </a>
+        <div className="names">
+          <Spirket />
+          <a className="brand" href="#home">
+            <img src="./plane.svg" width="36" alt="" />
+            Toast Fly
+          </a>
+        </div>
         <nav>
           <a href="#play">Playground</a>
           <a href="installation/">Install</a>
           <a href="#docs">Docs</a>
           <a href={npmUrl}>npm ↗</a>
           <a href={github}>GitHub ↗</a>
+          <Packages />
+          <Persian />
         </nav>
       </header>
       <main id="home">

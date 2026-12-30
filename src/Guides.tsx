@@ -1,3 +1,4 @@
+import { Packages, Persian, Spirket } from './Links'
 import { useState } from 'react'
 import { ToastProvider, useToast, ToastType, Progress } from '../index'
 import { Code } from './Code'
@@ -114,8 +115,8 @@ export function Guide({topic}:{topic:Topic}) {
   const [maxVisible,setLimit]=useState(3)
   const options={direction,position,fullWidth,newestOnTop,isStacked:true,maxVisible,swipe:true}
   return <ToastProvider globalOption={options}>
-    <header><a className="brand" href="./"><img src="plane.svg" width="36" alt=""/>Toast Fly</a>
-      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm ↗</a></nav>
+    <header><div className="names"><Spirket/><a className="brand" href="./"><img src="plane.svg" width="36" alt=""/>Toast Fly</a></div>
+      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm ↗</a><Packages/><Persian/></nav>
     </header>
     <main>
       <section><small>TOAST FLY / V1</small><h1>{title}</h1><p>{lead}</p>
