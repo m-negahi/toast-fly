@@ -4,10 +4,10 @@
 
 Toast Fly is a TypeScript notification library for React and Vue with RTL and LTR layouts. Update a single toast as a promise settles, ask for confirmation or let users dismiss notifications with the keyboard.
 
-[راهنمای فارسی](https://github.com/m-negahi/toast-fly/blob/main/README.fa.md) · [Website](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://spirket.github.io/toast-fly/api/) · [Source](https://github.com/m-negahi/toast-fly) · [Changelog](https://github.com/m-negahi/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/m-negahi/toast-fly/issues)
+[راهنمای فارسی](https://github.com/spirket/toast-fly/blob/main/README.fa.md) · [Website](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [Playground](https://spirket.github.io/toast-fly/#play) · [Documentation](https://spirket.github.io/toast-fly/api/) · [Source](https://github.com/spirket/toast-fly) · [Changelog](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [Issues](https://github.com/spirket/toast-fly/issues)
 
-[![Tests](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml/badge.svg)](https://github.com/m-negahi/toast-fly/actions/workflows/pages.yml)
-[![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/m-negahi/toast-fly/blob/main/LICENSE)
+[![Tests](https://github.com/spirket/toast-fly/actions/workflows/pages.yml/badge.svg)](https://github.com/spirket/toast-fly/actions/workflows/pages.yml)
+[![License](https://img.shields.io/badge/license-MIT-14694b)](https://github.com/spirket/toast-fly/blob/main/LICENSE)
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
 [![npm version](https://img.shields.io/npm/v/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly)
 
@@ -296,4 +296,4 @@ store.dispose()
 
 Use pnpm 9 and Node 24. Run `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm site`, `pnpm exec playwright install chromium` and `pnpm test`. Run `pnpm dev` for the interactive site. The Pages workflow exercises React 18 and 19 with Vue 3.5, prerenders the site, and runs browser tests before deployment.
 
-Maintainers use npm trusted publishing for `m-negahi/toast-fly` with `publish.yml` and no environment. Pushing a stable `vX.Y.Z` tag sets the version in CI and publishes the checked tarball. Branch pushes only test and deploy the site.
+Maintainers use npm trusted publishing for `spirket/toast-fly` with `publish.yml` and no environment. Pushing a stable `vX.Y.Z` tag sets the version in CI and publishes the checked tarball. Branch pushes only test and deploy the site.

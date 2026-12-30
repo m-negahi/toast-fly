@@ -74,7 +74,7 @@ export function guide(markdown, css) {
 <link rel="icon" href="../plane.svg">
 <link rel="stylesheet" href="../${css}"></head>
 <body><header><div class="names"><a class="spirket" href="https://spirket.github.io/fa/">اسپرکت</a><a class="brand" href="../"><img src="../plane.svg" width="36" alt="">Toast Fly</a></div>
-<nav><a href="../#play">آزمایشگاه</a><a href="#install">نصب</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm</a><a href="https://github.com/m-negahi/toast-fly">GitHub</a><spirket-packages lang="fa" current="toast-fly"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="../" lang="en" hreflang="en">English</a></nav></header>
+<nav><a href="../#play">آزمایشگاه</a><a href="#install">نصب</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm</a><a href="https://github.com/spirket/toast-fly">GitHub</a><spirket-packages lang="fa" current="toast-fly"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="../" lang="en" hreflang="en">English</a></nav></header>
 <main class="manual"><h1>${escape(title.slice(2))}</h1><p>${inline(summary)}</p>
 <div class="docs"><aside>${titles.map(([to, title]) => `<a href="#${to}">${inline(title)}</a>`).join("")}</aside><div class="guide">
 ${body}

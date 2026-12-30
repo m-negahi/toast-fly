@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1
+
+- Move the source repository to [spirket/toast-fly](https://github.com/spirket/toast-fly) and update the package links. The code is unchanged.
+- Add a Persian guide on [the site](https://spirket.github.io/toast-fly/fa/) and in `README.fa.md`.
+
 ## 1.2.0
 
 - Support formatted HTML bodies, per-notification placement, center position and full width in React and Vue.

@@ -5,7 +5,7 @@ import { version } from '../package.json'
 import { ToastProvider } from '../index'
 import type { Position } from '../index'
 
-const github = 'https://github.com/m-negahi/toast-fly'
+const github = 'https://github.com/spirket/toast-fly'
 import { Playground } from './Playground'
 import { Code } from './Code'
 const npmUrl = 'https://www.npmjs.com/package/@spirket/toast-fly'
