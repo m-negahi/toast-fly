@@ -3,7 +3,7 @@ import type { Component, InjectionKey, PropType, VNodeChild } from 'vue'
 import { createStore } from './src/Toast/core'
 import type { API, Defaults, Options, Confirm } from './src/Toast/core'
 import { connect } from './src/Toast/keyboard'
-import { notice, regionProps } from './src/Toast/view'
+import { regions } from './src/Toast/view'
 
 export { Progress, ToastType } from './src/Toast/core'
 export type { Position, Motion, Presentation } from './src/Toast/core'
@@ -32,7 +32,7 @@ export const ToastProvider = defineComponent({
   props: { globalOption: { type: Object as PropType<GlobalOptions>, default: () => ({}) } },
   setup(props, { slots }) {
     const store = createStore<Component>(() => props.globalOption)
-    watch(() => props.globalOption.maxVisible, store.refresh)
+    watch(() => [props.globalOption.maxVisible, props.globalOption.position], store.refresh)
     const items = shallowRef(store.snapshot())
     const region = ref<HTMLElement>()
     provide(key, store.api)
@@ -51,10 +51,8 @@ export const ToastProvider = defineComponent({
       slots.default?.(),
       h(
         'div',
-        { ref: region, class: 'rtf-region', ...regionProps(items.value, props.globalOption) },
-        items.value.map((item) =>
-          notice<Component, VNodeChild>(renderer, item, props.globalOption, store),
-        ),
+        { ref: region, hidden: props.globalOption.turn === false, 'data-swipe': String(props.globalOption.swipe !== false) },
+        regions<Component, VNodeChild>(renderer, items.value, props.globalOption, store),
       ),
     ]
   },

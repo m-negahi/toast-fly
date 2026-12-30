@@ -1,5 +1,5 @@
 import { Progress, ToastType } from './core'
-import type { Defaults, Item, Store } from './core'
+import type { Defaults, Item, Store, Position } from './core'
 
 const symbols = { info: 'i', success: '✓', warning: '!', error: '×', loading: '…' }
 interface Renderer<C, N> {
@@ -11,7 +11,36 @@ interface Renderer<C, N> {
   focus: string
   blur: string
 }
-export function regionProps<C>(items: Item<C>[], options: Defaults<C>) {
+export function regions<C, N>(renderer: Renderer<C, N>, items: Item<C>[], options: Defaults<C>, store: Store<C>) {
+  const groups = new Map<Position, Item<C>[]>()
+  for (const item of items) {
+    const position = item.position ?? options.position ?? 'bottom-right'
+    if (!groups.has(position)) groups.set(position, [])
+    groups.get(position)!.push(item)
+  }
+  return Array.from(groups, ([position, group]) => renderer.tag('div', {
+    key: position, [renderer.classKey]: 'rtf-region',
+    ...regionProps(group, { ...options, position }),
+    'data-order': options.newestOnTop === undefined ? undefined : options.newestOnTop ? 'top' : 'bottom',
+  }, ...group.map(item => notice(renderer, item, options, store))))
+}
+
+// Only create known formatting nodes. Never insert user markup into the live DOM.
+const formatting = new Set(['b', 'strong', 'i', 'em', 'u', 's', 'code', 'br', 'mark', 'small'])
+function formatted<C, N>({ tag }: Renderer<C, N>, html: string) {
+  const template = document.createElement('template')
+  template.innerHTML = html
+  function read(node: Node, key: number): N | string | null {
+    if (node.nodeType === 3) return node.textContent
+    const name = node.nodeName.toLowerCase()
+    if (!formatting.has(name)) return null
+    if (name === 'br') return tag(name, { key })
+    return tag(name, { key }, ...Array.from(node.childNodes, read))
+  }
+  return Array.from(template.content.childNodes, read)
+}
+
+function regionProps<C>(items: Item<C>[], options: Defaults<C>) {
   const rtl = options.direction !== 'ltr'
   return {
     role: 'region',
@@ -53,6 +82,7 @@ export function notice<C, N>(
       key: id,
       [cls]: ['rtf-toast', options.className, item.className].filter(Boolean).join(' '),
       'data-toast': id,
+      'data-full': String(item.fullWidth ?? options.fullWidth ?? false),
       'data-type': type,
       'data-paused': String(!!item.paused),
       'data-leaving': String(!!item.leaving),
@@ -77,7 +107,9 @@ export function notice<C, N>(
       'div',
       { role: type === ToastType.ERROR ? 'alert' : 'status', 'aria-atomic': 'true' },
       h('strong', {}, title),
-      content
+      item.html
+        ? h('div', { [cls]: 'rtf-detail' }, ...formatted(renderer, item.html))
+        : content
         ? h(
             'div',
             { [cls]: 'rtf-detail' },

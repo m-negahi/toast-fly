@@ -1,19 +1,10 @@
 import { Directory } from './Guides'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { version } from '../package.json'
 import { ToastProvider } from '../index'
 import type { Position } from '../index'
 
 const github = 'https://github.com/m-negahi/toast-fly'
-const positions: Position[] = [
-  'top-left',
-  'top',
-  'top-right',
-  'left',
-  'right',
-  'bottom-left',
-  'bottom',
-  'bottom-right',
-]
 import { Playground } from './Playground'
 import { Code } from './Code'
 const npmUrl = 'https://www.npmjs.com/package/@spirket/toast-fly'
@@ -57,6 +48,17 @@ export default function App() {
   )
 }`
 export default function App() {
+  const [downloads, setDownloads] = useState<number>()
+  useEffect(() => {
+    const controller = new AbortController()
+    fetch('https://api.npmjs.org/downloads/point/last-month/@spirket%2Ftoast-fly', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (Number.isSafeInteger(data?.downloads)) setDownloads(data.downloads)
+      })
+      .catch(() => {}) // Keep the npm link if stats are unavailable.
+    return () => controller.abort()
+  }, [])
   const [framework, setFramework] = useState<'React' | 'Vue'>('React')
   const [manager, setManager] = useState<keyof typeof commands>('npm')
   const [direction, setDirection] = useState<'rtl' | 'ltr'>('ltr')
@@ -64,7 +66,9 @@ export default function App() {
   const [isStacked, setStacked] = useState(true)
   const [maxVisible, setLimit] = useState(3)
   const [swipe, setSwipe] = useState(true)
-  const options = { direction, position, isStacked, maxVisible, swipe }
+  const [fullWidth, setFullWidth] = useState(false)
+  const [newestOnTop, setNewest] = useState(true)
+  const options = { direction, position, isStacked, maxVisible, swipe, fullWidth, newestOnTop }
   return (
     <ToastProvider globalOption={options}>
       <header>
@@ -74,6 +78,7 @@ export default function App() {
         </a>
         <nav>
           <a href="#play">Playground</a>
+          <a href="installation/">Install</a>
           <a href="#docs">Docs</a>
           <a href={npmUrl}>npm ↗</a>
           <a href={github}>GitHub ↗</a>
@@ -98,6 +103,12 @@ export default function App() {
             <a className="quiet" href="#docs">
               Get started →
             </a>
+            <div className="package-stats">
+              <a href={npmUrl}>npm v{version}</a>
+              <a href={npmUrl}>{downloads === undefined ? 'Monthly downloads ↗' : downloads.toLocaleString('en') + ' downloads / month'}</a>
+              {import.meta.env.VITE_GZIP_KIB && <span title="Larger of the React and Vue adapters, minified without CSS or framework dependencies">{import.meta.env.VITE_GZIP_KIB} KiB gzip</span>}
+              <a href={github + '/blob/main/LICENSE'}>MIT</a>
+            </div>
           </div>
           <div className="art">
             <svg viewBox="0 0 440 380" aria-hidden="true">
@@ -152,14 +163,6 @@ export default function App() {
                   <option value="rtl">RTL</option>
                 </select>
               </label>
-              <label>
-                Position
-                <select value={position} onChange={(e) => setPosition(e.target.value as Position)}>
-                  {positions.map((p) => (
-                    <option key={p}>{p}</option>
-                  ))}
-                </select>
-              </label>
               <label className="check">
                 <input
                   type="checkbox"
@@ -170,14 +173,15 @@ export default function App() {
               </label>
             </div>
             <div className="settings">
-              <label>Visible limit
+              <label>Visible limit per position
                 <select value={maxVisible} onChange={e => setLimit(Number(e.target.value))}>
                   {[1, 2, 3, 5, 0].map(n => <option key={n} value={n}>{n || 'Unlimited'}</option>)}
                 </select>
               </label>
               <label className="check"><input type="checkbox" checked={swipe} onChange={e => setSwipe(e.target.checked)} />Swipe to dismiss</label>
+              <label className="check"><input type="checkbox" checked={newestOnTop} onChange={e => setNewest(e.target.checked)} />Newest on top</label>
             </div>
-            <Playground key={framework} framework={framework} {...options} />
+            <Playground setPosition={setPosition} setFullWidth={setFullWidth} key={framework} framework={framework} {...options} />
           </div>
         </section>
         <img src="https://spirket.github.io/package-media/toast-fly-variants.png" alt="Success, error, confirmation and custom icon notifications in Light, Midnight and Peach" loading="lazy" width="1470" height="792" style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 24 }} />
@@ -254,8 +258,17 @@ function saved() {
   })
 }`} />
           <h3>Queue, duplicate messages and Undo</h3>
-          <p>Set maxVisible on globalOption to queue overflow in arrival order. Timers start when a toast appears. Call toast.clearQueue() to discard waiting messages. Swipe horizontally across 35% of a card to dismiss it, or set swipe to false.</p>
+          <p>Set maxVisible on globalOption to queue overflow separately at each position. Timers start when a toast appears. Call toast.clearQueue() to discard waiting messages. Swipe horizontally across 35% of a card to dismiss it, or set swipe to false.</p>
           <p>Pass dedupeKey to push to reuse a visible or queued notification. Use onUndo to restore application state. Closing a toast never runs Undo.</p>
+          <h3>Position and HTML messages</h3>
+          <p>Set position and fullWidth on globalOption or override them on a single notification. Set newestOnTop to true for newest first in the expanded list. Each position has its own queue and duplicate keys.</p>
+          <Code text={`toast.push({
+  title: 'Release notes',
+  html: '<strong>Ready</strong><br>Version <code>1.2</code>',
+  position: 'top-right',
+  fullWidth: false
+})`} />
+          <p>HTML supports b, strong, i, em, u, s, code, br, mark and small. Attributes and unsupported elements with their contents are dropped. Use content for plain text or a React or Vue component for links and actions.</p>
           <p>Try Body and Custom SVG icon in the playground. Choose Confirm to test both actions.</p>
           <h3 id="confirm">Ask before saving</h3>
           <p>

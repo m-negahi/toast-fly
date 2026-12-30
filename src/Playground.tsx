@@ -9,6 +9,10 @@ type Props = {
   framework: 'React' | 'Vue'
   direction: 'rtl' | 'ltr'
   position: Position
+  fullWidth: boolean
+  newestOnTop: boolean
+  setPosition: (position: Position) => void
+  setFullWidth: (full: boolean) => void
   isStacked: boolean
   maxVisible: number
   swipe: boolean
@@ -21,14 +25,14 @@ const themes = {
 }
 
 // Mount a real Vue application for the Vue playground.
-function useAdapter({ framework, direction, position, isStacked, maxVisible, swipe }: Props) {
+function useAdapter({ framework, direction, position, isStacked, maxVisible, swipe, fullWidth, newestOnTop }: Props) {
   const react = useToast()
   const root = useRef<HTMLDivElement>(null)
   const [vue, setVue] = useState<ReturnType<typeof useVueToast>>()
-  const [options] = useState(() => shallowRef({ direction, position, isStacked, maxVisible, swipe }))
+  const [options] = useState(() => shallowRef({ direction, position, isStacked, maxVisible, swipe, fullWidth, newestOnTop }))
   useEffect(() => {
-    options.value = { direction, position, isStacked, maxVisible, swipe }
-  }, [options, direction, position, isStacked, maxVisible, swipe])
+    options.value = { direction, position, isStacked, maxVisible, swipe, fullWidth, newestOnTop }
+  }, [options, direction, position, isStacked, maxVisible, swipe, fullWidth, newestOnTop])
   useEffect(() => {
     if (framework === 'React') return () => react.dismiss()
     const Child = {
@@ -46,6 +50,23 @@ function useAdapter({ framework, direction, position, isStacked, maxVisible, swi
   return { root, toast: framework === 'React' ? react : vue }
 }
 
+const cells: [Position, string][] = [
+  ['top-left', '↖'], ['top', '↑'], ['top-right', '↗'],
+  ['left', '←'], ['center', '●'], ['right', '→'],
+  ['bottom-left', '↙'], ['bottom', '↓'], ['bottom-right', '↘'],
+]
+function PositionGrid({ label, value, choose }: {
+  label: string
+  value?: Position
+  choose: (value: Position) => void
+}) {
+  return <div className="position-grid" role="group" aria-label={label} dir="ltr">
+    {cells.map(([name, icon]) => <button key={name} type="button" title={name}
+      aria-label={label + ' ' + name} aria-pressed={name === value}
+      onClick={() => choose(name)}>{icon}</button>)}
+  </div>
+}
+
 export function Playground(props: Props) {
   const { root, toast } = useAdapter(props)
   const last = useRef('')
@@ -57,6 +78,10 @@ export function Playground(props: Props) {
   const [accent, setAccent] = useState('#2256ad')
   const [custom, setCustom] = useState(false)
   const [radius, setRadius] = useState(16)
+  const [override, setOverride] = useState<Position>()
+  const [width, setWidth] = useState<boolean>()
+  const [useHtml, setHtml] = useState(false)
+  const [markup, setMarkup] = useState('<strong>Saved</strong><br>View your <em>draft</em>.')
   const [body, setBody] = useState('')
   const [undo, setUndo] = useState(false)
   const [dedupe, setDedupe] = useState(false)
@@ -81,6 +106,9 @@ export function Playground(props: Props) {
         'Save your changes?',
       ]
   const view = {
+    ...(override && { position: override }),
+    ...(width !== undefined && { fullWidth: width }),
+    ...(useHtml && { html: markup }),
     motion,
     style: {
       ...themes[theme],
@@ -93,7 +121,7 @@ export function Playground(props: Props) {
   const isConfirm = variant === 'Confirm'
   const messages = { loading: title, success: titles[0], error: titles[3], duration, ...view }
   const details = {
-    ...(body.trim() ? { content: body.trim() } : {}),
+    ...(!useHtml && body.trim() ? { content: body.trim() } : {}),
     ...(useIcon ? { icon: new URL('plane.svg', document.baseURI).href } : {}),
   }
   const question = {
@@ -125,7 +153,7 @@ export function Playground(props: Props) {
     "import { useToast, ToastType, Progress } from '" +
     path +
     "'\n\n// Inside a component below ToastProvider\nconst toast = useToast()\n\n// Inside your async handler\n" +
-    '// Provider globalOption: ' + JSON.stringify({maxVisible: props.maxVisible, swipe: props.swipe}) + '\n' +
+    '// Provider globalOption: ' + JSON.stringify({position: props.position, fullWidth: props.fullWidth, newestOnTop: props.newestOnTop, maxVisible: props.maxVisible, swipe: props.swipe, direction: props.direction, isStacked: props.isStacked}) + '\n' +
     (isPromise
       ? 'await toast.promise(save(), '
       : isConfirm
@@ -142,6 +170,21 @@ export function Playground(props: Props) {
       ) +
     ')'
   return (
+    <>
+    <div className="placement">
+      <fieldset>
+        <legend>Manager position</legend>
+        <PositionGrid label="Manager" value={props.position} choose={props.setPosition} />
+        <label className="check"><input type="checkbox" checked={props.fullWidth} onChange={e => props.setFullWidth(e.target.checked)} />Full width</label>
+      </fieldset>
+      <fieldset>
+        <legend>This toast only</legend>
+        <PositionGrid label="This toast" value={override} choose={setOverride} />
+        <label className="check"><input type="checkbox" checked={width ?? props.fullWidth} onChange={e => setWidth(e.target.checked)} />Full width</label>
+        <button type="button" className="inherit" aria-pressed={override === undefined && width === undefined}
+          onClick={() => { setOverride(undefined); setWidth(undefined) }}>Use manager settings</button>
+      </fieldset>
+    </div>
     <div className="demo">
       <div>
         <div ref={root} />
@@ -159,11 +202,13 @@ export function Playground(props: Props) {
             </button>
           ))}
         </div>
+        <label className="check"><input type="checkbox" checked={useHtml} onChange={e => setHtml(e.target.checked)} />HTML message</label>
+        {useHtml && <label>HTML body<textarea rows={2} maxLength={500} value={markup} onChange={e => setMarkup(e.target.value)} /></label>}
         {!isPromise && (
           <div className="message-controls">
-            <label>Body
+            {!useHtml && <label>Body
               <input type="text" maxLength={240} placeholder={rtl ? 'متن اختیاری' : 'Optional message below the title'} value={body} onChange={(e) => setBody(e.target.value)} />
-            </label>
+            </label>}
             <label className="check"><input type="checkbox" checked={useIcon} onChange={(e) => setUseIcon(e.target.checked)} />Custom SVG icon</label>
           </div>
         )}
@@ -261,5 +306,6 @@ export function Playground(props: Props) {
       </div>
       <Code text={code} />
     </div>
+    </>
   )
 }

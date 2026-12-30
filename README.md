@@ -11,9 +11,29 @@ Show notifications in either text direction. Update a pending request in place, 
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
 [![npm version](https://img.shields.io/npm/v/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly)
 
-![Package archive](https://img.shields.io/badge/archive-under%2018%20KiB-2256ad)
+![Package archive](https://img.shields.io/badge/archive-under%2020%20KiB-2256ad)
 
 [![Success, error, confirmation and custom icon notifications in Light, Midnight and Peach](https://spirket.github.io/package-media/toast-fly-variants.png)](https://spirket.github.io/toast-fly/#play)
+
+## Placement and formatted messages
+
+React and Vue share the same options. Choose a provider default, then override it for one call.
+
+```ts
+// Pass as globalOption in React or :global-option in Vue
+const defaults = { position: 'bottom-right', fullWidth: false, maxVisible: 3, newestOnTop: true } as const
+
+toast.push({
+  title: 'Release notes',
+  html: '<strong>Ready</strong><br>Version <code>1.2</code>',
+  position: 'top',
+  fullWidth: true,
+})
+```
+
+Each position has a separate FIFO queue, visibility limit and duplicate keys. Omit position or fullWidth to inherit changes to the provider. Explicit false overrides full-width defaults. In expanded lists, newestOnTop places new cards above older cards when true and below when false. Omit it for edge-based order. Collapsed stacks always show the newest card.
+
+Use html for a formatted body in push, confirm or promise. It takes precedence over content. Supported tags are b, strong, i, em, u, s, code, br, mark and small. All attributes and unsupported elements including their children are discarded. Ordinary title and content strings remain plain text. Use a component for links and interactive content.
 
 ## Queue, swipe and Undo
 
@@ -242,7 +262,9 @@ Pass these in `globalOption` on `ToastProvider`.
 | Key | Default | Values |
 | --- | --- | --- |
 | direction | rtl | rtl, ltr |
-| position | bottom-right | top, bottom, left, right, top-left, top-right, bottom-left, bottom-right |
+| position | bottom-right | center, top, bottom, left, right, top-left, top-right, bottom-left, bottom-right |
+| fullWidth | false | Expand to available viewport width |
+| newestOnTop | automatic | Order the expanded list |
 | duration | 6000 | Milliseconds |
 | isStacked | true | Expand on hover or focus. Set false for a list. |
 | turn | true | Set false to hide the region. Timers continue. |

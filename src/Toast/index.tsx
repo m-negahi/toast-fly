@@ -11,7 +11,7 @@ import type { ComponentType, ReactNode } from 'react'
 import { createStore } from './core'
 import type { API, Defaults, Options, Confirm } from './core'
 import { connect } from './keyboard'
-import { notice, regionProps } from './view'
+import { regions } from './view'
 
 export { Progress, ToastType } from './core'
 export type { Position, Motion, Presentation } from './core'
@@ -45,15 +45,15 @@ export function ToastProvider({
   const options = useRef(globalOption)
   options.current = globalOption
   const [store] = useState(() => createStore<ComponentType>(() => options.current))
-  useEffect(store.refresh, [store, globalOption.maxVisible])
+  useEffect(store.refresh, [store, globalOption.maxVisible, globalOption.position])
   const items = useSyncExternalStore(store.subscribe, store.snapshot, store.snapshot)
   const region = useRef<HTMLDivElement>(null)
   useEffect(() => connect(region.current!, store), [store])
   return (
     <Context.Provider value={store.api}>
       {children}
-      <div ref={region} className="rtf-region" {...regionProps(items, globalOption)}>
-        {items.map((item) => notice<ComponentType, ReactNode>(renderer, item, globalOption, store))}
+      <div ref={region} hidden={globalOption.turn === false} data-swipe={globalOption.swipe !== false}>
+        {regions<ComponentType, ReactNode>(renderer, items, globalOption, store)}
       </div>
     </Context.Provider>
   )

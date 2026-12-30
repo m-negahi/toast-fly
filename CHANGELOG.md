@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- Support formatted HTML bodies, per-notification placement, center position and full width in React and Vue.
+- Scope queues and duplicate keys by position and allow explicit expanded order.
+- Add interactive placement controls and package metrics to the playground site.
+
 ## 1.1.0
 
 - Add provider-scoped duplicate keys, a FIFO waiting queue, swipe dismissal and an Undo callback in React and Vue.

@@ -64,7 +64,7 @@ if (confirmed) await publishChanges()`],
   error: 'Could not save'
 })`],
   'examples/animations': ['Motion and progress', 'Choose slide, pop, fade or none. Timers pause when the notification is hovered or focused. Reduced motion disables movement and progress animations.', `toast.push({ title: 'Uploaded', motion: 'pop', progress: Progress.Both })`],
-  api: ['Toast API reference', 'Call useToast inside a provider. push returns an ID. update applies a patch and restarts the timer. dismiss removes one ID or clears all. confirm and promise return promises. Use globalOption.maxVisible to queue overflow and globalOption.swipe to toggle horizontal dismissal. A matching dedupeKey reuses the active or waiting ID.', `const id = toast.push({ title: 'Uploading', duration: 0 })
+  api: ['Toast API reference', 'Call useToast inside a provider. push returns an ID. update applies a patch and restarts the timer. dismiss removes one ID or clears all. confirm and promise return promises. Set html for formatted messages, or content for text and components. Override position and fullWidth per toast. Use globalOption.newestOnTop to control expanded order, globalOption.maxVisible to queue overflow per position and globalOption.swipe to toggle horizontal dismissal. A matching dedupeKey reuses the active or waiting ID.', `const id = toast.push({ title: 'Uploading', duration: 0 })
 toast.update(id, { title: 'Finishing' })
 toast.dismiss(id)
 
@@ -108,10 +108,14 @@ export function Guide({topic}:{topic:Topic}) {
   const [title,lead,code] = snippets[topic]
   const [framework,setFramework]=useState<'React'|'Vue'>('React')
   const [direction,setDirection]=useState<'ltr'|'rtl'>('ltr')
-  const options={direction,position:'bottom-right',isStacked:true,maxVisible:3,swipe:true} as const
+  const [position,setPosition]=useState<import('../index').Position>('bottom-right')
+  const [fullWidth,setFullWidth]=useState(false)
+  const [newestOnTop,setNewest]=useState(true)
+  const [maxVisible,setLimit]=useState(3)
+  const options={direction,position,fullWidth,newestOnTop,isStacked:true,maxVisible,swipe:true}
   return <ToastProvider globalOption={options}>
     <header><a className="brand" href="./"><img src="plane.svg" width="36" alt=""/>Toast Fly</a>
-      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a></nav>
+      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm ↗</a></nav>
     </header>
     <main>
       <section><small>TOAST FLY / V1</small><h1>{title}</h1><p>{lead}</p>
@@ -119,7 +123,9 @@ export function Guide({topic}:{topic:Topic}) {
           <label>Framework<select value={framework} onChange={e=>setFramework(e.target.value as 'React'|'Vue')}><option>React</option><option>Vue</option></select></label>
           <label>Direction<select value={direction} onChange={e=>setDirection(e.target.value as 'rtl'|'ltr')}><option value="ltr">LTR</option><option value="rtl">RTL</option></select></label>
           <a href="./#play">All position and stack controls</a>
-        </div><Playground key={framework} framework={framework} {...options}/></div>}
+        </div><label>Visible limit per position<input type="number" min={0} value={maxVisible} onChange={e=>setLimit(Number(e.target.value))}/></label>
+              <label className="check"><input type="checkbox" checked={newestOnTop} onChange={e=>setNewest(e.target.checked)}/>Newest on top</label>
+              <Playground setPosition={setPosition} setFullWidth={setFullWidth} key={framework} framework={framework} {...options}/></div>}
         {topic.startsWith('examples/')&&<><p>Use this inside an event handler after calling <code>const toast = useToast()</code> in a child of the provider.</p><Example topic={topic}/></>}
         {code&&<Code text={code}/>}
         {topic==='installation'&&<p><a href="./#docs">Other package managers</a> · <a href="react/">React guide</a> · <a href="vue/">Vue guide</a></p>}

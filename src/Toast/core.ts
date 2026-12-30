@@ -12,15 +12,18 @@ export enum Progress {
   Linear = 'linear',
 }
 export type Position =
-  'top' | 'bottom' | 'left' | 'right' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
+  'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
 export type Motion = 'slide' | 'pop' | 'fade' | 'none'
 export interface Presentation {
+  position?: Position
+  fullWidth?: boolean
   className?: string
   style?: Record<string, string | number>
   motion?: Motion
 }
 export interface Options<C> extends Presentation {
   title: string
+  html?: string
   dedupeKey?: string
   onUndo?: () => void
   undoLabel?: string
@@ -32,7 +35,7 @@ export interface Options<C> extends Presentation {
 }
 export interface Defaults<C> extends Presentation {
   direction?: 'rtl' | 'ltr'
-  position?: Position
+  newestOnTop?: boolean
   duration?: number
   isStacked?: boolean
   turn?: boolean
@@ -60,6 +63,7 @@ export interface API<C> {
   promise<T>(
     task: Promise<T>,
     messages: Presentation & {
+      html?: string
       loading: string
       success: Message<T>
       error: Message<unknown>
@@ -127,11 +131,26 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     schedule(next)
     emit(items.map((i) => (i === item ? next : i)))
   }
+  function position(item: Options<C>) {
+    return item.position ?? defaults().position ?? 'bottom-right'
+  }
   function drain(visible = items) {
     const limit = defaults().maxVisible
     const cap = limit && Number.isInteger(limit) && limit > 0 ? limit : Infinity
-    while (queue.length && visible.length < cap) {
-      const item = queue.shift()!
+    const counts = new Map<Position, number>()
+    for (const item of visible) {
+      const key = position(item)
+      counts.set(key, (counts.get(key) ?? 0) + 1)
+    }
+    for (let index = 0; index < queue.length;) {
+      const key = position(queue[index])
+      const count = counts.get(key) ?? 0
+      if (count >= cap) {
+        index++
+        continue
+      }
+      counts.set(key, count + 1)
+      const [item] = queue.splice(index, 1)
       holds.set(item.id, new Set())
       if (typeof document !== 'undefined' && document.hidden) {
         holds.get(item.id)!.add('hidden')
@@ -175,7 +194,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     push(options) {
       const key = options.dedupeKey
       if (key !== undefined) {
-        const match = (i: Item<C>) => !i.leaving && i.dedupeKey === key
+        const match = (i: Item<C>) => !i.leaving && i.dedupeKey === key && position(i) === position(options)
         const existing = items.find(match) ?? queue.find(match)
         if (existing) return existing.id
       }
@@ -208,11 +227,20 @@ export function createStore<C>(defaults: () => Defaults<C>) {
       const index = queue.findIndex(i => i.id === id)
       if (index >= 0) {
         queue[index] = { ...queue[index], ...patch, id }
+        drain()
         return
       }
       const item = items.find((i) => i.id === id)
       if (!item || item.leaving) return
       const next = { ...item, ...patch, id, revision: item.revision + 1 }
+      if (position(next) !== position(item)) {
+        stop(id)
+        holds.delete(id)
+        remaining.delete(id)
+        queue.push({ ...next, paused: false })
+        drain(items.filter(i => i !== item))
+        return
+      }
       restart(next)
       emit(items.map((i) => (i === item ? next : i)))
     },
