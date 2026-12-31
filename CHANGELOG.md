@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- `onClose` also runs for a card that was shown, moved to a full position with `update`, and closed before it had a place there.
+
 ## 1.4.0
 
 - `action: { label, onClick }` adds a button of your own, such as "View order". It closes the notification first.

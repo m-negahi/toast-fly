@@ -163,6 +163,19 @@ test('a custom button and onClose run once, with the reason', (t) => {
   t.mock.timers.tick(1000)
   assert.deepEqual(log, [])
 })
+test('onClose runs for a shown card that waits for a place in another position', () => {
+  const store = createStore(() => ({ duration: 0, maxVisible: 1 }))
+  const log = []
+  const push = (title, position) => store.api.push({ title, position, onClose: (reason) => log.push(title + ' ' + reason) })
+  push('top', 'top')
+  const moved = push('moved', 'bottom')
+  store.api.update(moved, { position: 'top' })
+  store.api.dismiss(moved)
+  assert.deepEqual(log, ['moved dismiss'])
+  store.api.update(push('again', 'bottom'), { position: 'top' })
+  store.api.clearQueue()
+  assert.deepEqual(log, ['moved dismiss', 'again dismiss'])
+})
 test('onClose can show another notification', () => {
   const store = createStore(() => ({ duration: 0, maxVisible: 1 }))
   store.api.dismiss(store.api.push({ title: 'one', onClose: () => store.api.push({ title: 'two' }) }))
