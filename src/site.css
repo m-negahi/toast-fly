@@ -462,3 +462,37 @@ header nav { flex-wrap: wrap; }
 .demo textarea { box-sizing: border-box; padding: 12px; border: 1px solid #cbd0d9; border-radius: 10px; width: 100%; resize: vertical; }
 .demo .variants + .check { margin-top: 18px; }
 @media (max-width: 480px) { .placement { grid-template-columns: 1fr; } }
+
+@font-face {
+  font-family: Vazirmatn;
+  src: url("https://spirket.github.io/assets/fonts/vazirmatn-arabic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+200C-200E, U+FB50-FDFF, U+FE70-FEFF;
+}
+:lang(fa) { font-family: Vazirmatn, system-ui, sans-serif; }
+:lang(fa) :is(pre, code) { font-family: ui-monospace, monospace, Vazirmatn; }
+:lang(fa) :is(h1, h2, h3, h4) { letter-spacing: normal; line-height: 1.5; }
+.names { display: flex; align-items: center; gap: 10px; }
+.spirket::after { content: "/"; margin-inline-start: 10px; color: #7d7a73; }
+spirket-packages {
+  --sp-panel: #fff; --sp-ink: #17233c; --sp-quiet: #59637a; --sp-line: #dedcd6;
+  --sp-hover: #ffeddc; --sp-accent: #b43913; --sp-on-accent: #fff; font-weight: 600;
+}
+spirket-packages::part(button) { min-height: 0; }
+.manual { padding-block: 24px 64px; }
+.manual h1 { font-size: clamp(38px, 6vw, 60px); margin: 0 0 16px; }
+.manual .guide { line-height: 1.95; min-width: 0; }
+.manual h3 { font-size: 21px; margin: 32px 0 8px; }
+.manual table { width: 100%; border-collapse: collapse; }
+.manual :is(td, th) { text-align: start; padding: 8px 10px; border-bottom: 1px solid #dedcd6; overflow-wrap: anywhere; }
+.manual li { margin-block: 10px; }
+.manual :is(code) { overflow-wrap: anywhere; }
+.manual pre code { overflow-wrap: normal; }
+.manual aside { max-height: calc(100vh - 48px); overflow: auto; }
+.manual .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; margin-top: 32px; }
+.manual aside { display: grid; gap: 12px; align-self: start; position: sticky; top: 24px; }
+.manual aside a, .spirket { text-decoration: none; }
+.manual pre { background: #17233c; color: #fff; border-radius: 16px; padding: 20px; overflow: auto; font-size: 14px; }
+@media (max-width: 800px) { .manual .docs { grid-template-columns: minmax(0, 1fr); } .manual aside { position: static; } }
+.manual .guide h2 { font-size: 30px; margin: 40px 0 12px; }
