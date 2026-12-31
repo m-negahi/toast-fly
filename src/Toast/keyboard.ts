@@ -8,7 +8,6 @@ export function connect<C>(region: HTMLElement, store: Store<C>) {
       const target = region.querySelector<HTMLElement>('[data-leaving="false"] [data-close]')
       if (!target) return
       e.preventDefault()
-      if (!region.contains(document.activeElement)) previous = document.activeElement as HTMLElement
       target.focus()
     }
     if (e.key === 'Escape' && region.contains(e.target as Node)) {
@@ -19,23 +18,33 @@ export function connect<C>(region: HTMLElement, store: Store<C>) {
       }
     }
   }
+  // Where the focus came from, also when a click brought it here.
+  const onFocus = ({ relatedTarget }: FocusEvent) => {
+    if (!region.contains(relatedTarget as Node | null)) previous = relatedTarget as HTMLElement | null
+  }
   const visibility = () =>
     store.pause(store.snapshot().map((i) => i.id), 'hidden', document.hidden)
   const unsubscribe = store.subscribe(() => {
-    const focused = document.activeElement
+    const focused = document.activeElement as HTMLElement | null
     if (!focused || !region.contains(focused)) return
     const id = focused.closest<HTMLElement>('[data-toast]')?.dataset.toast
     const active = store.snapshot().filter((i) => !i.leaving)
     if (active.some((i) => i.id === id)) return
-    const next = active[0] && region.querySelector<HTMLElement>(`[data-close="${active[0].id}"]`)
-    if (next) next.focus()
-    else previous?.focus()
+    // The keyboard goes on to the next card. A click gives the focus back, or it would
+    // hold the other cards for as long as it stays here.
+    const next = active[0] && focused.matches(':focus-visible') &&
+      region.querySelector<HTMLElement>(`[data-close="${active[0].id}"]`)
+    if (next) return next.focus()
+    focused.blur()
+    previous?.focus({ preventScroll: true })
   })
   const disconnectSwipe = swipe(region, store)
   const disconnectGlide = glide(region)
+  region.addEventListener('focusin', onFocus)
   document.addEventListener('keydown', onKey)
   document.addEventListener('visibilitychange', visibility)
   return () => {
+    region.removeEventListener('focusin', onFocus)
     document.removeEventListener('keydown', onKey)
     document.removeEventListener('visibilitychange', visibility)
     disconnectSwipe()
@@ -59,14 +68,18 @@ function glide(root: HTMLElement) {
     const moved: [HTMLElement, number][] = []
     for (const region of root.children as Iterable<HTMLElement>) {
       const { top } = region.getBoundingClientRect()
-      const scrolls = region.scrollHeight > region.clientHeight
+      let first = Infinity, last = -Infinity
       for (const card of region.children as Iterable<HTMLElement>) {
         const next = top + card.offsetTop
+        first = Math.min(first, card.offsetTop)
+        last = Math.max(last, card.offsetTop + card.offsetHeight)
         const delta = (tops.get(card) ?? next) - next
         tops.set(card, next)
         if (delta) moved.push([card, delta])
       }
-      region.toggleAttribute('data-scrolls', scrolls)
+      // The scroll height would also count a card that is still moving in. 14 is the padding,
+      // less what rounding adds.
+      region.toggleAttribute('data-scrolls', last - first > region.clientHeight - 14)
     }
     return moved
   }

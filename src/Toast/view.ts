@@ -20,11 +20,12 @@ export function regions<C, N>(renderer: Renderer<C, N>, items: Item<C>[], option
   }
   return Array.from(groups, ([position, group]) => {
     let depth = 0
-    // Hold the whole group, so that no card moves under the pointer.
+    // Hold the whole group, so that no card moves under the pointer. A finger holds it only
+    // while it is down, because a tap never leaves.
     const pause = (reason: string, value: boolean) => () =>
       store.pause(group.map(i => i.id), reason, value)
     const cards = group.map(item => {
-      const card = notice(renderer, item, options, store, Math.min(depth, 2))
+      const card = notice(renderer, item, options, store, Math.min(depth, 3))
       if (!item.leaving) depth++
       return card
     })

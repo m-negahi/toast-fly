@@ -124,3 +124,15 @@ test('a group is held together, also with a card that joins it, and renders once
   t.mock.timers.tick(500)
   assert.equal(s.snapshot().length, 0)
 })
+
+test('a card joins the held group under the focus, and a very long duration does not overflow', async () => {
+  const s = setup()
+  const a = s.api.push({ title: 'a', duration: 500 })
+  s.pause([a], 'focus', true)
+  s.api.push({ title: 'b', duration: 500 })
+  assert.deepEqual(s.snapshot().map(i => i.paused), [true, true])
+  s.api.push({ title: 'c', duration: 3e9, position: 'top' })
+  await new Promise(resolve => setTimeout(resolve, 20))
+  assert.equal(s.snapshot().length, 3)
+  s.dispose()
+})

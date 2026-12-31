@@ -107,7 +107,8 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     started.set(id, performance.now())
     timers.set(
       id,
-      setTimeout(() => finish(id), Math.max(0, delay)),
+      // A longer delay than this overflows and fires at once.
+      setTimeout(() => finish(id), Math.min(Math.max(0, delay), 2 ** 31 - 1)),
     )
   }
   function restart(item: Item<C>) {
@@ -161,8 +162,9 @@ export function createStore<C>(defaults: () => Defaults<C>) {
       holds.set(item.id, new Set())
       const reasons = holds.get(item.id)!
       if (typeof document !== 'undefined' && document.hidden) reasons.add('hidden')
-      // A card that joins a group under the pointer waits with it.
-      if (visible.some((i) => position(i) === key && holds.get(i.id)?.has('hover'))) reasons.add('hover')
+      // A card that joins a group under the pointer or with the focus waits with it.
+      for (const reason of ['hover', 'focus'])
+        if (visible.some((i) => position(i) === key && holds.get(i.id)?.has(reason))) reasons.add(reason)
       item.paused = reasons.size > 0
       restart(item)
       visible = [item, ...visible]

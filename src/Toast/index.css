@@ -179,7 +179,7 @@
 .rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='0'][data-leaving='true'] {
   z-index: 3;
 }
-.rtf-region[data-stack='true']:not(:hover, :focus-within) > :is([data-depth='1'], [data-depth='2']) {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > :not([data-depth='0']) {
   height: 0;
   min-height: calc(100% - var(--rtf-peek));
   padding-block: 0;
@@ -189,11 +189,15 @@
   margin-top: 12px;
   transform: scale(0.94);
 }
-.rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='2'] {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > :is([data-depth='2'], [data-depth='3']) {
   margin-top: 24px;
   transform: scale(0.88);
 }
-.rtf-region[data-stack='true']:not(:hover, :focus-within) > :is([data-depth='1'], [data-depth='2']) > * {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > :not([data-depth='0']) > * {
+  opacity: 0;
+}
+/* Shadows of more cards in the same place would add up to a dark edge. */
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='3'] {
   opacity: 0;
 }
 @keyframes rtf-line {
