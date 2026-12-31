@@ -1,7 +1,7 @@
 // Turns README.fa.md into the Persian pages of the site. It knows only the Markdown that the file uses.
 // Each heading with a name is a page: its name, its address, and the English page when that has another address.
 const groups = [
-  ['شروع', [['install', 'installation'], ['react', 'react'], ['vue', 'vue'], ['core', 'core']]],
+  ['شروع', [['install', 'installation'], ['react', 'react'], ['vue', 'vue'], ['nextjs', 'nextjs'], ['nuxt', 'nuxt'], ['core', 'core']]],
   ['استفاده', [
     ['rtl', 'rtl', 'customization'],
     ['placement', 'placement', 'playground'],

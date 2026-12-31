@@ -27,7 +27,7 @@
 
 ## React
 
-نسخه‌ی ۱۸ یا ۱۹ از React و React DOM لازم است. در App Router از Next.js، فایل Provider و کامپوننت‌هایی که hook را صدا می‌زنند باید client component باشند.
+نسخه‌ی ۱۸ یا ۱۹ از React و React DOM لازم است. برای Next.js، بخش [Next.js](#nextjs) را بخوانید.
 
 </div>
 
@@ -103,6 +103,127 @@ function show() {
 ```
 
 <div dir="rtl">
+
+<a name="nextjs"></a>
+
+## Next.js
+
+کامپوننت `ToastProvider` را یک بار در layout اصلی بگذارید. خود layout می‌تواند Server Component بماند.
+
+</div>
+
+```tsx
+// app/layout.tsx
+import type { ReactNode } from 'react'
+import { ToastProvider } from '@spirket/toast-fly/react'
+import '@spirket/toast-fly/dist/style.css'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="fa" dir="rtl">
+      <body>
+        <ToastProvider globalOption={{ direction: 'rtl', position: 'bottom-left' }}>
+          {children}
+        </ToastProvider>
+      </body>
+    </html>
+  )
+}
+```
+
+<div dir="rtl">
+
+تابع `useToast()` را در یک client component صدا بزنید. Server Action می‌تواند خود اعلان را برگرداند، چون `type` و `progress` متن ساده‌ای مانند `'success'` را هم می‌پذیرند.
+
+</div>
+
+```ts
+// app/profile/actions.ts
+'use server'
+
+export async function saveProfile(form: FormData) {
+  const name = String(form.get('name') ?? '').trim()
+  if (!name) return { title: 'نام خود را وارد کنید', type: 'error' as const }
+  // نام را اینجا ذخیره کنید.
+  return { title: 'پروفایل ذخیره شد', type: 'success' as const }
+}
+```
+
+```tsx
+// app/profile/form.tsx
+'use client'
+
+import { useToast } from '@spirket/toast-fly/react'
+import { saveProfile } from './actions'
+
+export function ProfileForm() {
+  const toast = useToast()
+  return (
+    <form action={async (form) => { toast.push(await saveProfile(form)) }}>
+      <input name="name" aria-label="نام" />
+      <button>ذخیره</button>
+    </form>
+  )
+}
+```
+
+<div dir="rtl">
+
+اگر از Pages Router استفاده می‌کنید، `ToastProvider` و فایل استایل را در `pages/_app.tsx` بگذارید. در Server Component، ثابت‌های `ToastType` و `Progress` را از `@spirket/toast-fly/core` وارد کنید. آیکونی که آنجا تعیین می‌کنید باید آدرس تصویر باشد، چون React نمی‌تواند کامپوننت را به عنوان گزینه از سرور بفرستد.
+
+<a name="nuxt"></a>
+
+## Nuxt
+
+فایل استایل را به تنظیمات Nuxt اضافه کنید و `ToastProvider` را دور صفحه‌ها بگذارید. به `<ClientOnly>` یا پلاگین نیازی نیست.
+
+</div>
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/toast-fly/dist/style.css'],
+})
+```
+
+```vue
+<!-- app/app.vue -->
+<script setup lang="ts">
+import { ToastProvider } from '@spirket/toast-fly/vue'
+</script>
+
+<template>
+  <ToastProvider :global-option="{ direction: 'rtl', position: 'bottom-left' }">
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </ToastProvider>
+</template>
+```
+
+```vue
+<!-- app/pages/profile.vue -->
+<script setup lang="ts">
+import { useToast } from '@spirket/toast-fly/vue'
+
+const toast = useToast()
+async function save() {
+  await toast.promise($fetch('/api/profile', { method: 'POST' }), {
+    loading: 'در حال ذخیره…',
+    success: 'پروفایل ذخیره شد',
+    error: 'پروفایل ذخیره نشد',
+  })
+}
+</script>
+
+<template>
+  <button @click="save">ذخیره</button>
+</template>
+```
+
+<div dir="rtl">
+
+تابع `useToast` را مانند همین مثال import کنید. پکیج Nuxt UI هم تابعی با همین نام دارد که خودکار وارد می‌شود، و import شما جای آن را می‌گیرد.
 
 <a name="rtl"></a>
 
