@@ -35,9 +35,9 @@ export interface Options<C> extends Presentation {
   undoLabel?: string
   content?: string | C
   icon?: string | C
-  type?: ToastType
+  type?: ToastType | `${ToastType}`
   duration?: number
-  progress?: Progress
+  progress?: Progress | `${Progress}`
 }
 export interface Defaults<C> extends Presentation {
   direction?: 'rtl' | 'ltr'

@@ -16,7 +16,8 @@ export default defineConfig(({ mode }) => ({
           },
           rollupOptions: {
             external: ['vue', 'react', 'react/jsx-runtime'],
-            output: { banner: '"use client";' },
+            // Only React needs it. In the other files it would hide the constants from Server Components.
+            output: { banner: chunk => (chunk.name === 'index' ? '"use client";' : '') },
           },
         },
 }))

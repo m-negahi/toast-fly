@@ -6,7 +6,7 @@ import { Playground } from './Playground'
 
 const snippets = {
   installation: ['Install Toast Fly', 'Install Toast Fly in your React or Vue project. Import the stylesheet once, then mount a provider above the components that call useToast.', `npm install @spirket/toast-fly`],
-  react: ['React toast notifications', 'React 18 and 19 use the same provider and hook. In Next.js, place this example in a client component.', `'use client'
+  react: ['React toast notifications', 'React 18 and 19 use the same provider and hook. For Next.js, see its own guide below.', `'use client'
 import { ToastProvider, useToast } from '@spirket/toast-fly/react'
 import '@spirket/toast-fly/dist/style.css'
 
@@ -34,6 +34,83 @@ const toast = useToast()
 </script>
 <template>
   <button @click="toast.push({title: 'Saved'})">Save</button>
+</template>`],
+  nextjs: ['Toast notifications in Next.js', 'Put the provider in the root layout, which can stay a Server Component. Call useToast in a client component. A Server Action can return the notification as plain data. In a Server Component, import ToastType and Progress from @spirket/toast-fly/core.', `// app/layout.tsx
+import type { ReactNode } from 'react'
+import { ToastProvider } from '@spirket/toast-fly/react'
+import '@spirket/toast-fly/dist/style.css'
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <ToastProvider globalOption={{ direction: 'ltr', position: 'bottom-right' }}>
+          {children}
+        </ToastProvider>
+      </body>
+    </html>
+  )
+}
+
+// app/profile/actions.ts
+'use server'
+
+export async function saveProfile(form: FormData) {
+  const name = String(form.get('name') ?? '').trim()
+  if (!name) return { title: 'Enter your name', type: 'error' as const }
+  // Save the name here.
+  return { title: 'Profile saved', type: 'success' as const }
+}
+
+// app/profile/form.tsx
+'use client'
+
+import { useToast } from '@spirket/toast-fly/react'
+import { saveProfile } from './actions'
+
+export function ProfileForm() {
+  const toast = useToast()
+  return (
+    <form action={async (form) => { toast.push(await saveProfile(form)) }}>
+      <input name="name" aria-label="Name" />
+      <button>Save</button>
+    </form>
+  )
+}`],
+  nuxt: ['Toast notifications in Nuxt', 'Add the stylesheet to the Nuxt config and put the provider around the pages. Import useToast yourself, because Nuxt UI has an automatic import with the same name. Nothing needs ClientOnly or a plugin.', `// nuxt.config.ts
+export default defineNuxtConfig({
+  css: ['@spirket/toast-fly/dist/style.css'],
+})
+
+<!-- app/app.vue -->
+<script setup lang="ts">
+import { ToastProvider } from '@spirket/toast-fly/vue'
+</script>
+
+<template>
+  <ToastProvider :global-option="{ direction: 'ltr', position: 'bottom-right' }">
+    <NuxtLayout>
+      <NuxtPage />
+    </NuxtLayout>
+  </ToastProvider>
+</template>
+
+<!-- app/pages/profile.vue -->
+<script setup lang="ts">
+import { useToast } from '@spirket/toast-fly/vue'
+
+const toast = useToast()
+async function save() {
+  await toast.promise($fetch('/api/profile', { method: 'POST' }), {
+    loading: 'Saving…',
+    success: 'Profile saved',
+    error: 'Could not save your profile',
+  })
+}
+</script>
+
+<template>
+  <button @click="save">Save</button>
 </template>`],
   core: ['Framework-independent store', 'Use the store without React or Vue. Subscribe to snapshots, handle rendering yourself and release resources when the view closes.', `import { createStore } from '@spirket/toast-fly/core'
 const store = createStore(() => ({ duration: 5000 }))

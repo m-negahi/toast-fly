@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, rmSync, existsSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync, writeFileSync, rmSync, existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import assert from 'node:assert/strict'
@@ -24,6 +24,10 @@ try {
     if (store.snapshot()[0].title !== 'Ready') process.exit(1)
     store.dispose()
   `], { cwd: core })
+  // Next.js hides the constants of a client file from Server Components.
+  const dist = join(core, 'node_modules/@spirket/toast-fly/dist')
+  for (const file of readdirSync(dist).filter(name => /\.c?js$/.test(name)))
+    assert.equal(readFileSync(join(dist, file), 'utf8').startsWith('"use client"'), /^index\./.test(file), file)
   for (const framework of ['react', 'vue']) {
     const cwd = mkdtempSync(join(temp, framework))
     const entry = '@spirket/toast-fly/' + framework
@@ -65,6 +69,9 @@ try {
       const toast: ToastAPI = useToast()
       const answer: Promise<boolean> = toast.confirm({title:'OK?', motion:'pop'})
       toast.push({title:'Saved', content:'Body', icon:'/icon.svg', style:{'--rtf-bg':'#fff'}})
+      toast.push({title:'Saved', type:'success', progress:'linear'})
+      // @ts-expect-error only the known types
+      toast.push({title:'Saved', type:'done'})
       // @ts-expect-error titles must be strings
       toast.push({title: 7})
     `,

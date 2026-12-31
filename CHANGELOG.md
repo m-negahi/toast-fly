@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.0
+
+- `type` and `progress` also take plain text, such as `'success'` and `'linear'`. A Next.js Server Action can return a notification.
+- `ToastType` and `Progress` from `@spirket/toast-fly/core` work in Next.js Server Components. They were `undefined` there before.
+- The guide has a page for Next.js and one for Nuxt.
+
 ## 1.4.1
 
 - `onClose` also runs for a card that was shown, moved to a full position with `update`, and closed before it had a place there.
