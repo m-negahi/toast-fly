@@ -1,4 +1,4 @@
-import { chromium } from 'playwright'
+import playwright from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 
@@ -7,7 +7,9 @@ const server = await preview({
   build: { outDir: 'site-dist' },
   preview: { host: '127.0.0.1' },
 })
-const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+// chromium, firefox or webkit
+const engine = process.env.BROWSER ?? 'chromium'
+const browser = await playwright[engine].launch(engine === 'chromium' ? { executablePath: process.env.CHROMIUM_PATH } : {})
 try {
   const staticPage = await browser.newPage({
     javaScriptEnabled: false,
@@ -94,24 +96,27 @@ try {
     await page.getByLabel('Visible limit').selectOption('3')
     await page.getByLabel('Prevent duplicates').uncheck()
     await page.getByLabel('Offer Undo').uncheck()
-    const session = await page.context().newCDPSession(page)
-    const swipe = async () => {
-      const {x,y,width} = await notice.boundingBox()
-      for (const [type,fraction] of [['touchStart',.8],['touchMove',.5],['touchMove',.2],['touchEnd',0]])
-        await session.send('Input.dispatchTouchEvent', {
-          type, touchPoints: fraction ? [{x:x+width*fraction,y:y+30}] : [],
-        })
+    // Playwright sends a finger that moves only to Chromium.
+    if (engine === 'chromium') {
+      const session = await page.context().newCDPSession(page)
+      const swipe = async () => {
+        const {x,y,width} = await notice.boundingBox()
+        for (const [type,fraction] of [['touchStart',.8],['touchMove',.5],['touchMove',.2],['touchEnd',0]])
+          await session.send('Input.dispatchTouchEvent', {
+            type, touchPoints: fraction ? [{x:x+width*fraction,y:y+30}] : [],
+          })
+      }
+      await button('Show toast').click()
+      await swipe()
+      await notice.waitFor({state:'detached'})
+      await page.getByLabel('Swipe to dismiss').uncheck()
+      await button('Show toast').click()
+      await swipe()
+      assert.equal(await notice.count(),1)
+      await button('Clear all').click()
+      await page.locator('.rtf-toast').first().waitFor({state:'detached'})
+      await page.getByLabel('Swipe to dismiss').check()
     }
-    await button('Show toast').click()
-    await swipe()
-    await notice.waitFor({state:'detached'})
-    await page.getByLabel('Swipe to dismiss').uncheck()
-    await button('Show toast').click()
-    await swipe()
-    assert.equal(await notice.count(),1)
-    await button('Clear all').click()
-    await page.locator('.rtf-toast').first().waitFor({state:'detached'})
-    await page.getByLabel('Swipe to dismiss').check()
     // Keep the pointer inside the stack, including the space between cards.
     await page.getByLabel('Duration').selectOption('0')
     for (let i = 0; i < 3; i++) await button('Show toast').click()

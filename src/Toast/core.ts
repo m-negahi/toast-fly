@@ -217,6 +217,12 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     drain()
     return id
   }
+  function drop({ id, revision, question, onClose }: Item<C>) {
+    pending.get(id)?.(false)
+    pending.delete(id)
+    // Only a card that was shown and moved to a full position waits with a revision.
+    if (revision && !question) onClose?.('dismiss')
+  }
   const api: API<C> = {
     push(options) {
       const key = options.dedupeKey
@@ -228,10 +234,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
       return add(options)
     },
     clearQueue() {
-      for (const { id } of queue.splice(0)) {
-        pending.get(id)?.(false)
-        pending.delete(id)
-      }
+      queue.splice(0).forEach(drop)
     },
     confirm: (options) =>
       new Promise((resolve) => {
@@ -246,9 +249,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
       }
       const index = queue.findIndex(i => i.id === id)
       if (index < 0) return finish(id)
-      queue.splice(index, 1)
-      pending.get(id)?.(false)
-      pending.delete(id)
+      drop(queue.splice(index, 1)[0])
     },
     update(id, patch) {
       const index = queue.findIndex(i => i.id === id)
