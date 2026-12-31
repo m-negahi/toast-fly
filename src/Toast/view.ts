@@ -171,10 +171,16 @@ export function notice<C, N>(
           ),
         )
       : null,
-    item.onUndo && !question
+    (item.onUndo || item.action) && !question
       ? h('div', { [cls]: 'rtf-actions' },
-          h('button', { type: 'button', disabled: item.leaving, onClick: () => store.undo(id) },
-            item.undoLabel ?? (rtl ? 'واگرد' : 'Undo')))
+          item.onUndo
+            ? h('button', { type: 'button', disabled: item.leaving, onClick: () => store.undo(id) },
+                item.undoLabel ?? (rtl ? 'واگرد' : 'Undo'))
+            : null,
+          item.action
+            ? h('button', { type: 'button', disabled: item.leaving, 'data-action': '', onClick: () => store.act(id) },
+                item.action.label)
+            : null)
       : null,
     line ? h('span', { key: revision, [cls]: 'rtf-bar', 'aria-hidden': 'true' }) : null,
   )

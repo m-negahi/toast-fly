@@ -59,6 +59,11 @@ store.dispose()`],
   cancelLabel: 'Keep editing'
 })
 if (confirmed) await publishChanges()`],
+  'examples/action': ['Custom button and onClose', 'The button closes the notification and then runs onClick once. onClose tells why a notification closed: timeout, action, undo or dismiss. It does not run for a waiting notification or when the provider unmounts.', `toast.push({
+  title: 'Order placed',
+  action: { label: 'View order', onClick: () => router.push('/orders/42') },
+  onClose: reason => console.log(reason)
+})`],
   'examples/promise': ['Promise notifications', 'Use one notification for loading, success and failure. Handle a rejected promise in the caller. The demo simulates a successful save.', `await toast.promise(saveDraft(), {
   loading: 'Saving…',
   success: 'Saved',
@@ -97,6 +102,7 @@ function Example({ topic }: { topic: Topic }) {
         setResult(ok?'Confirmed in this demo.':'Kept editing.')
         break
       }
+      case 'examples/action': toast.push({title:'Order placed',action:{label:'View order',onClick:()=>{}},onClose:reason=>setResult('Closed: '+reason)});break
       case 'examples/promise': await toast.promise(new Promise(resolve=>setTimeout(resolve,1100)),{loading:'Saving…',success:'Saved',error:'Could not save'});break
       case 'examples/animations': toast.push({title:'Uploaded',motion:'pop',progress:Progress.Both});break
       default: toast.push({title:'Ready',type:ToastType.SUCCESS})

@@ -14,7 +14,7 @@ import { connect } from './keyboard'
 import { regions } from './view'
 
 export { Progress, ToastType } from './core'
-export type { Position, Motion, Presentation } from './core'
+export type { CloseReason, Position, Motion, Presentation } from './core'
 export type ToastAPI = API<ComponentType>
 export type GlobalOptions = Defaults<ComponentType>
 export type ToastOptions = Options<ComponentType>

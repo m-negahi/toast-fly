@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.4.0
+
+- `action: { label, onClick }` adds a button of your own, such as "View order". It closes the notification first.
+- `onClose` runs when a notification closes, with the reason: `timeout`, `action`, `undo` or `dismiss`.
+
 ## 1.3.1
 
 - Closing a card with a click no longer keeps the other cards open forever. The focus goes back to where it was, such as the field you were typing in.

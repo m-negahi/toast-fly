@@ -4,7 +4,7 @@
 
 با این پکیج در React و Vue اعلان (toast) نمایش می‌دهید، راست‌به‌چپ یا چپ‌به‌راست. می‌توانید یک اعلان را در طول درخواست به‌روز کنید، از کاربر تایید بگیرید و اعلان‌ها را با صفحه‌کلید ببندید. هسته‌ی TypeScript آن بدون فریم‌ورک هم کار می‌کند. [English](README.md)
 
-[سایت](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [آزمایشگاه](https://spirket.github.io/toast-fly/#play) · [مستندات](https://spirket.github.io/toast-fly/fa/installation/) · [تغییرات](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/toast-fly/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[سایت](https://spirket.github.io/toast-fly/fa/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [آزمایشگاه](https://spirket.github.io/toast-fly/fa/#play) · [مستندات](https://spirket.github.io/toast-fly/fa/installation/) · [تغییرات](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/toast-fly/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 <a name="install"></a>
 
@@ -181,6 +181,32 @@ function archive(id: string, restore: (id: string) => void) {
 - **بستن:** `toast.dismiss(id)` یک اعلان را حذف می‌کند، حتی اگر در صف باشد. `toast.clearQueue()` فقط صف را خالی می‌کند و `toast.dismiss()` همه را می‌بندد. پرسش تاییدی که حذف شود مقدار `false` می‌دهد.
 - **کشیدن:** اعلان با یک ضربه‌ی سریع به چپ یا راست، یا با کشیدن به اندازه‌ی ۳۵ درصد عرض آن، بسته می‌شود. اگر کمتر بکشید، به جای خود برمی‌گردد. دکمه‌ها و لینک‌های داخل اعلان مانند همیشه کار می‌کنند.
 - **بازگردانی:** تابع `onUndo` فقط با زدن دکمه و فقط یک بار اجرا می‌شود. برگرداندن داده با کد شماست.
+
+<a name="action"></a>
+
+## دکمه‌ی دلخواه و onClose
+
+</div>
+
+```ts
+toast.push({
+  title: 'Order placed',
+  action: { label: 'View order', onClick: () => router.push('/orders/42') },
+  onClose: reason => console.log(reason), // timeout, action, undo or dismiss
+})
+```
+
+<div dir="rtl">
+
+دکمه اول اعلان را می‌بندد و بعد `onClick` را یک بار اجرا می‌کند. می‌تواند کنار دکمه‌ی بازگردانی هم باشد.
+
+تابع `onClose` برای هر اعلانی که دیده شده یک بار اجرا می‌شود و دلیل بسته شدن را می‌گیرد:
+
+- `timeout`: زمان اعلان تمام شد.
+- `action` یا `undo`: کاربر یکی از این دو دکمه را زد.
+- `dismiss`: اعلان با ضربدر، کشیدن، Escape یا `toast.dismiss()` بسته شد.
+
+اگر اعلان هنوز در صف باشد یا Provider حذف شود، `onClose` اجرا نمی‌شود. پرسش تایید این دو گزینه را ندارد، چون پاسخ آن از Promise می‌آید.
 
 <a name="content"></a>
 

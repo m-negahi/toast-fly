@@ -4,8 +4,10 @@ import { ToastProvider as VueProvider, useToast as useVueToast } from '../vue'
 import { ToastType, Progress, useToast } from '../index'
 import type { Motion, Position } from '../index'
 import { Code } from './Code'
+import type { Lang } from './Links'
 
 type Props = {
+  lang?: Lang
   framework: 'React' | 'Vue'
   direction: 'rtl' | 'ltr'
   position: Position
@@ -50,25 +52,39 @@ function useAdapter({ framework, direction, position, isStacked, maxVisible, swi
   return { root, toast: framework === 'React' ? react : vue }
 }
 
+// The names of the choices on the Persian page.
+const persian: Record<string, string> = {
+  Success: 'موفقیت', Info: 'اطلاع', Warning: 'هشدار', Error: 'خطا', Promise: 'نتیجه‌ی کار', Confirm: 'تأیید',
+  Light: 'روشن', Midnight: 'تیره', Peach: 'هلویی',
+  slide: 'سُر خوردن', pop: 'پرش', fade: 'محو شدن', none: 'هیچ‌کدام',
+  linear: 'خطی', circular: 'دایره‌ای', both: 'هر دو',
+  'top-left': 'بالا چپ', top: 'بالا', 'top-right': 'بالا راست', left: 'چپ', center: 'وسط', right: 'راست',
+  'bottom-left': 'پایین چپ', bottom: 'پایین', 'bottom-right': 'پایین راست',
+}
+
 const cells: [Position, string][] = [
   ['top-left', '↖'], ['top', '↑'], ['top-right', '↗'],
   ['left', '←'], ['center', '●'], ['right', '→'],
   ['bottom-left', '↙'], ['bottom', '↓'], ['bottom-right', '↘'],
 ]
-function PositionGrid({ label, value, choose }: {
+function PositionGrid({ label, value, choose, lang }: {
+  lang?: Lang
   label: string
   value?: Position
   choose: (value: Position) => void
 }) {
   return <div className="position-grid" role="group" aria-label={label} dir="ltr">
-    {cells.map(([name, icon]) => <button key={name} type="button" title={name}
-      aria-label={label + ' ' + name} aria-pressed={name === value}
+    {cells.map(([name, icon]) => <button key={name} type="button" title={lang === 'fa' ? persian[name] : name}
+      aria-label={label + ' ' + (lang === 'fa' ? persian[name] : name)} aria-pressed={name === value}
       onClick={() => choose(name)}>{icon}</button>)}
   </div>
 }
 
 export function Playground(props: Props) {
   const { root, toast } = useAdapter(props)
+  const { lang = 'en' } = props
+  const t = (en: string, fa: string) => (lang === 'fa' ? fa : en)
+  const named = (name: string) => t(name, persian[name] ?? name)
   const last = useRef('')
   const [variant, setVariant] = useState<(typeof variants)[number]>('Success')
   const [duration, setDuration] = useState(5000)
@@ -81,9 +97,10 @@ export function Playground(props: Props) {
   const [override, setOverride] = useState<Position>()
   const [width, setWidth] = useState<boolean>()
   const [useHtml, setHtml] = useState(false)
-  const [markup, setMarkup] = useState('<strong>Saved</strong><br>View your <em>draft</em>.')
+  const [markup, setMarkup] = useState(t('<strong>Saved</strong><br>View your <em>draft</em>.', '<strong>ذخیره شد</strong><br><em>پیش‌نویس</em> را ببینید.'))
   const [body, setBody] = useState('')
   const [undo, setUndo] = useState(false)
+  const [action, setAction] = useState(false)
   const [dedupe, setDedupe] = useState(false)
   const [useIcon, setUseIcon] = useState(false)
   const [answer, setAnswer] = useState('')
@@ -122,7 +139,7 @@ export function Playground(props: Props) {
   const messages = { loading: title, success: titles[0], error: titles[3], duration, ...view }
   const details = {
     ...(!useHtml && body.trim() ? { content: body.trim() } : {}),
-    ...(useIcon ? { icon: new URL('plane.svg', document.baseURI).href } : {}),
+    ...(useIcon ? { icon: new URL(t('plane.svg', '../plane.svg'), document.baseURI).href } : {}),
   }
   const question = {
     ...details,
@@ -134,6 +151,7 @@ export function Playground(props: Props) {
   const config = {
     ...(dedupe && { dedupeKey: variant }),
     ...(undo && { onUndo: () => setAnswer(rtl ? 'بازگردانده شد' : 'Changes undone') }),
+    ...(action && { action: { label: rtl ? 'دیدن سفارش' : 'View order', onClick: () => setAnswer(rtl ? 'سفارش باز شد' : 'Order opened') } }),
     ...details, title, type: variant.toLowerCase() as ToastType, duration, progress, ...view }
   async function show() {
     if (!toast) return
@@ -160,7 +178,8 @@ export function Playground(props: Props) {
         ? 'const ok = await toast.confirm('
         : 'const id = toast.push(') +
     JSON.stringify(isPromise ? messages : isConfirm ? question : config, (key, value) =>
-      key === 'onUndo' ? '__undo__' : value, 2)
+      key === 'onUndo' ? '__undo__' : key === 'onClick' ? '__open__' : value, 2)
+      .replace('"onClick": "__open__"', '"onClick": () => console.log("Open")')
       .replace('"onUndo": "__undo__"', '"onUndo": () => console.log("Undo")')
       .replace(/"type": "(\w+)"/, (_, type) => '"type": ToastType.' + type.toUpperCase())
       .replace(
@@ -173,16 +192,16 @@ export function Playground(props: Props) {
     <>
     <div className="placement">
       <fieldset>
-        <legend>Manager position</legend>
-        <PositionGrid label="Manager" value={props.position} choose={props.setPosition} />
-        <label className="check"><input type="checkbox" checked={props.fullWidth} onChange={e => props.setFullWidth(e.target.checked)} />Full width</label>
+        <legend>{t('Manager position', 'جایگاه همه‌ی اعلان‌ها')}</legend>
+        <PositionGrid lang={lang} label={t('Manager', 'همه')} value={props.position} choose={props.setPosition} />
+        <label className="check"><input type="checkbox" checked={props.fullWidth} onChange={e => props.setFullWidth(e.target.checked)} />{t('Full width', 'تمام عرض')}</label>
       </fieldset>
       <fieldset>
-        <legend>This toast only</legend>
-        <PositionGrid label="This toast" value={override} choose={setOverride} />
-        <label className="check"><input type="checkbox" checked={width ?? props.fullWidth} onChange={e => setWidth(e.target.checked)} />Full width</label>
+        <legend>{t('This toast only', 'فقط همین اعلان')}</legend>
+        <PositionGrid lang={lang} label={t('This toast', 'این اعلان')} value={override} choose={setOverride} />
+        <label className="check"><input type="checkbox" checked={width ?? props.fullWidth} onChange={e => setWidth(e.target.checked)} />{t('Full width', 'تمام عرض')}</label>
         <button type="button" className="inherit" aria-pressed={override === undefined && width === undefined}
-          onClick={() => { setOverride(undefined); setWidth(undefined) }}>Use manager settings</button>
+          onClick={() => { setOverride(undefined); setWidth(undefined) }}>{t('Use manager settings', 'مثل بقیه‌ی اعلان‌ها')}</button>
       </fieldset>
     </div>
     <div className="demo">
@@ -198,59 +217,59 @@ export function Playground(props: Props) {
                 setAnswer('')
               }}
             >
-              {name}
+              {named(name)}
             </button>
           ))}
         </div>
-        <label className="check"><input type="checkbox" checked={useHtml} onChange={e => setHtml(e.target.checked)} />HTML message</label>
-        {useHtml && <label>HTML body<textarea rows={2} maxLength={500} value={markup} onChange={e => setMarkup(e.target.value)} /></label>}
+        <label className="check"><input type="checkbox" checked={useHtml} onChange={e => setHtml(e.target.checked)} />{t('HTML message', 'پیام با HTML')}</label>
+        {useHtml && <label>{t('HTML body', 'متن HTML')}<textarea rows={2} maxLength={500} value={markup} onChange={e => setMarkup(e.target.value)} /></label>}
         {!isPromise && (
           <div className="message-controls">
-            {!useHtml && <label>Body
+            {!useHtml && <label>{t('Body', 'متن پیام')}
               <input type="text" maxLength={240} placeholder={rtl ? 'متن اختیاری' : 'Optional message below the title'} value={body} onChange={(e) => setBody(e.target.value)} />
             </label>}
-            <label className="check"><input type="checkbox" checked={useIcon} onChange={(e) => setUseIcon(e.target.checked)} />Custom SVG icon</label>
+            <label className="check"><input type="checkbox" checked={useIcon} onChange={(e) => setUseIcon(e.target.checked)} />{t('Custom SVG icon', 'آیکون دلخواه')}</label>
           </div>
         )}
         <div className="fields">
           {!isConfirm && (
             <label>
-              Duration
+              {t('Duration', 'مدت')}
               <select value={duration} onChange={(e) => setDuration(Number(e.target.value))}>
-                <option value={2000}>2 seconds</option>
-                <option value={5000}>5 seconds</option>
-                <option value={0}>Until dismissed</option>
+                <option value={2000}>{t('2 seconds', '۲ ثانیه')}</option>
+                <option value={5000}>{t('5 seconds', '۵ ثانیه')}</option>
+                <option value={0}>{t('Until dismissed', 'تا وقتی بسته شود')}</option>
               </select>
             </label>
           )}
           {!isPromise && !isConfirm && (
             <label>
-              Progress
+              {t('Progress', 'نوار زمان')}
               <select value={progress} onChange={(e) => setProgress(e.target.value as Progress)}>
                 {Object.values(Progress).map((p) => (
-                  <option key={p}>{p}</option>
+                  <option key={p} value={p}>{named(p)}</option>
                 ))}
               </select>
             </label>
           )}
           <label>
-            Motion
+            {t('Motion', 'حرکت')}
             <select value={motion} onChange={(e) => setMotion(e.target.value as Motion)}>
               {['slide', 'pop', 'fade', 'none'].map((m) => (
-                <option key={m}>{m}</option>
+                <option key={m} value={m}>{named(m)}</option>
               ))}
             </select>
           </label>
           <label>
-            Theme
+            {t('Theme', 'رنگ')}
             <select value={theme} onChange={(e) => setTheme(e.target.value as keyof typeof themes)}>
-              {Object.keys(themes).map((t) => (
-                <option key={t}>{t}</option>
+              {Object.keys(themes).map((name) => (
+                <option key={name} value={name}>{named(name)}</option>
               ))}
             </select>
           </label>
           <label>
-            Radius · {radius}px
+            {t('Radius', 'گردی گوشه')} · {radius.toLocaleString(lang)}{t('px', ' پیکسل')}
             <input
               type="range"
               min="0"
@@ -260,7 +279,7 @@ export function Playground(props: Props) {
             />
           </label>
           <label>
-            Accent
+            {t('Accent', 'رنگ اصلی')}
             <input
               type="color"
               value={accent}
@@ -272,21 +291,22 @@ export function Playground(props: Props) {
           </label>
         </div>
         {!isPromise && !isConfirm && <>
-          <label className="check"><input type="checkbox" checked={dedupe} onChange={e => setDedupe(e.target.checked)} />Prevent duplicates</label>
-          <label className="check"><input type="checkbox" checked={undo} onChange={e => setUndo(e.target.checked)} />Offer Undo</label>
+          <label className="check"><input type="checkbox" checked={dedupe} onChange={e => setDedupe(e.target.checked)} />{t('Prevent duplicates', 'جلوگیری از تکرار')}</label>
+          <label className="check"><input type="checkbox" checked={action} onChange={e => setAction(e.target.checked)} />{t('Custom button', 'دکمه‌ی دلخواه')}</label>
+          <label className="check"><input type="checkbox" checked={undo} onChange={e => setUndo(e.target.checked)} />{t('Offer Undo', 'دکمه‌ی برگرداندن')}</label>
         </>}
         <div className="actions">
           <button className="cta" disabled={!toast} onClick={show}>
-            Show toast
+            {t('Show toast', 'نمایش اعلان')}
           </button>
           {!isPromise && !isConfirm && (
             <button
               onClick={() => toast?.update(last.current, { title: rtl ? 'ویرایش شد' : 'Updated' })}
             >
-              Update last
+              {t('Update last', 'ویرایش آخرین اعلان')}
             </button>
           )}
-          <button onClick={() => toast?.dismiss()}>Clear all</button>
+          <button onClick={() => toast?.dismiss()}>{t('Clear all', 'بستن همه')}</button>
           <button
             onClick={() => {
               setMotion('slide')
@@ -296,15 +316,15 @@ export function Playground(props: Props) {
               setTheme('Light')
             }}
           >
-            Reset style
+            {t('Reset style', 'بازنشانی ظاهر')}
           </button>
         </div>
         {(isConfirm || answer) && <output>{answer}</output>}
         <p>
-          Press <kbd>F8</kbd> to focus, then <kbd>Esc</kbd> to dismiss.
+          {t('Press ', 'با ')}<kbd>F8</kbd>{t(' to focus, then ', ' به اعلان بروید و با ')}<kbd>Esc</kbd>{t(' to dismiss.', ' آن را ببندید.')}
         </p>
       </div>
-      <Code text={code} />
+      <Code lang={lang} text={code} />
     </div>
     </>
   )

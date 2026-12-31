@@ -14,6 +14,8 @@ export enum Progress {
 export type Position =
   'center' | 'top' | 'bottom' | 'left' | 'right' | 'top-right' | 'top-left' | 'bottom-right' | 'bottom-left'
 export type Motion = 'slide' | 'pop' | 'fade' | 'none'
+/** Why a notification closed: its time ended, a button of it was used, or someone dismissed it. */
+export type CloseReason = 'timeout' | 'action' | 'undo' | 'dismiss'
 export interface Presentation {
   position?: Position
   fullWidth?: boolean
@@ -25,6 +27,10 @@ export interface Options<C> extends Presentation {
   title: string
   html?: string
   dedupeKey?: string
+  /** A button that closes the notification and then runs onClick. */
+  action?: { label: string; onClick: () => void }
+  /** Runs once when a shown notification closes, but not when its provider unmounts. */
+  onClose?: (reason: CloseReason) => void
   onUndo?: () => void
   undoLabel?: string
   content?: string | C
@@ -49,7 +55,7 @@ export interface Defaults<C> extends Presentation {
   closeLabel?: string
   regionLabel?: string
 }
-export interface Confirm<C> extends Omit<Options<C>, 'duration' | 'progress' | 'dedupeKey' | 'onUndo' | 'undoLabel'> {
+export interface Confirm<C> extends Omit<Options<C>, 'duration' | 'progress' | 'dedupeKey' | 'onUndo' | 'undoLabel' | 'action' | 'onClose'> {
   confirmLabel?: string
   cancelLabel?: string
 }
@@ -108,7 +114,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     timers.set(
       id,
       // A longer delay than this overflows and fires at once.
-      setTimeout(() => finish(id), Math.min(Math.max(0, delay), 2 ** 31 - 1)),
+      setTimeout(() => finish(id, false, 'timeout'), Math.min(Math.max(0, delay), 2 ** 31 - 1)),
     )
   }
   function restart(item: Item<C>) {
@@ -171,7 +177,7 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     }
     if (visible !== items) emit(visible)
   }
-  function finish(id: string, ok = false) {
+  function finish(id: string, ok = false, reason: CloseReason = 'dismiss') {
     const item = items.find((i) => i.id === id)
     if (!item || item.leaving) return
     pending.get(id)?.(ok)
@@ -188,9 +194,20 @@ export function createStore<C>(defaults: () => Defaults<C>) {
       typeof window === 'undefined' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     )
-      return remove()
-    timers.set(id, setTimeout(remove, 180))
-    emit(items.map((i) => (i === item ? { ...i, leaving: true } : i)))
+      remove()
+    else {
+      timers.set(id, setTimeout(remove, 180))
+      emit(items.map((i) => (i === item ? { ...i, leaving: true } : i)))
+    }
+    if (!item.question) item.onClose?.(reason)
+  }
+  // Close first, so that a second click does nothing.
+  function run(id: string, reason: 'action' | 'undo') {
+    const item = items.find((i) => i.id === id && !i.leaving)
+    const work = reason === 'undo' ? item?.onUndo : item?.action?.onClick
+    if (!work || item?.question) return
+    finish(id, false, reason)
+    work()
   }
   function add(options: Options<C>, resolve?: (ok: boolean) => void) {
     const id = String(++sequence)
@@ -281,12 +298,8 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     finish,
     pause,
     refresh: () => drain(),
-    undo(id: string) {
-      const item = items.find(i => i.id === id && !i.leaving)
-      if (!item?.onUndo || item.question) return
-      finish(id)
-      item.onUndo()
-    },
+    undo: (id: string) => run(id, 'undo'),
+    act: (id: string) => run(id, 'action'),
     snapshot: () => items,
     subscribe(fn: () => void) {
       listeners.add(fn)
