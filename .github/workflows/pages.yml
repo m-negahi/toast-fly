@@ -27,8 +27,18 @@ jobs:
         run: pnpm add -D react@18 react-dom@18 @types/react@18 @types/react-dom@18 --ignore-scripts
       - run: pnpm build
       - run: pnpm site
-      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm test
+      - name: The same browser tests in Firefox
+        if: ${{ !cancelled() }}
+        run: node tests/browser.mjs
+        env:
+          BROWSER: firefox
+      - name: The same browser tests in Safari's engine
+        if: ${{ !cancelled() }}
+        run: node tests/browser.mjs
+        env:
+          BROWSER: webkit
       - if: matrix.react == 19
         run: pnpm exec node tests/consumers.mjs
       - name: Package the tested preview for the playground
