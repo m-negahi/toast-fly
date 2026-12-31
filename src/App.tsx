@@ -108,6 +108,9 @@ export default function App({ lang = 'en', pages = [] }: { lang?: Lang; pages?: 
               {t('One toast.', 'یک اعلان.')}
               <br />
               <em>{t('RTL & LTR.', 'راست‌به‌چپ و چپ‌به‌راست.')}</em>
+              <span className="what">
+                {t('Toast notifications for React and Vue', 'اعلان toast برای React و Vue')}
+              </span>
             </h1>
             <p>
               {t(

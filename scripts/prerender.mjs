@@ -52,5 +52,27 @@ try {
     .replace('<div id="root"></div>',()=>'<div id="root" data-pages="'+escape(JSON.stringify(pages))+'">'
       +renderToString(createElement(App,{lang:'fa',pages}))+'</div>'))
   urls.push(base+'fa/')
+  // llms.txt lists the pages for language models, as https://llmstxt.org describes.
+  await writeFile('site-dist/llms.txt',`# Toast Fly
+
+> Toast notifications for React and Vue, with right-to-left and left-to-right layouts. It has queues, promise updates, confirmations, action buttons and keyboard controls. MIT license.
+
+Install it with \`npm install @spirket/toast-fly\`. React uses \`@spirket/toast-fly/react\`, Vue uses \`@spirket/toast-fly/vue\`, and both need \`@spirket/toast-fly/dist/style.css\`.
+
+## The guide
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/toast-fly/main/README.md)
+${topics.map(([slug,[name,about]])=>`- [${name}](${base}${slug}/): ${about}`).join('\n')}
+
+## The guide in Persian
+
+- [The whole guide in one Markdown file](https://raw.githubusercontent.com/spirket/toast-fly/main/README.fa.md)
+${pages.flatMap(([,list])=>list).map(([name,path])=>`- [${name}](${base}fa/${path}/)`).join('\n')}
+
+## Source
+
+- [Repository](https://github.com/spirket/toast-fly)
+- [npm](https://www.npmjs.com/package/@spirket/toast-fly)
+`)
   await writeFile('site-dist/sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
 } finally { await vite.close() }
