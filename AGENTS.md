@@ -27,5 +27,5 @@ pnpm test
 - React and Vue have the same options and the same behavior.
 - Text is plain text. Only `html` is parsed, and only its ten allowed tags stay.
 - Write each change of the guide in `README.md`, `README.fa.md` and `src/Guides.tsx`.
-- spirket.github.io builds this site from the commit in its `deploy.yml`. Update that commit after a change.
+- A push to `main` publishes the site at https://spirket.github.io/toast-fly/.
 - Don't publish, tag, or change a version without the maintainer.
