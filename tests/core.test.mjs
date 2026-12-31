@@ -106,3 +106,21 @@ test('positions drain independently, scope duplicate keys and allow queued moves
   assert.equal(store.snapshot()[0].id, waiting)
   store.dispose()
 })
+
+test('a group is held together, also with a card that joins it, and renders once', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const s = setup()
+  const a = s.api.push({ title: 'a', duration: 500 })
+  const b = s.api.push({ title: 'b', duration: 500 })
+  let renders = 0
+  s.subscribe(() => renders++)
+  s.pause([a, b], 'hover', true)
+  assert.equal(renders, 1)
+  const c = s.api.push({ title: 'c', duration: 500 })
+  s.api.push({ title: 'elsewhere', duration: 500, position: 'top' })
+  t.mock.timers.tick(1000)
+  assert.equal(s.snapshot().length, 3)
+  s.pause([a, b, c], 'hover', false)
+  t.mock.timers.tick(500)
+  assert.equal(s.snapshot().length, 0)
+})

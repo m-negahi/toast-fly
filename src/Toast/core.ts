@@ -117,19 +117,26 @@ export function createStore<C>(defaults: () => Defaults<C>) {
     else remaining.delete(item.id)
     schedule(item)
   }
-  function pause(id: string, reason: string, value: boolean) {
-    const item = items.find((i) => i.id === id)
-    if (!item || item.leaving) return
-    const reasons = holds.get(id)!
-    if (value) reasons.add(reason)
-    else reasons.delete(reason)
-    const paused = reasons.size > 0
-    if (paused === !!item.paused) return
-    const start = started.get(id)
-    if (start !== undefined) remaining.set(id, remaining.get(id)! - (performance.now() - start))
-    const next = { ...item, paused }
-    schedule(next)
-    emit(items.map((i) => (i === item ? next : i)))
+  // Change every item first and render once.
+  function pause(ids: string | readonly string[], reason: string, value: boolean) {
+    const targets = typeof ids === 'string' ? [ids] : ids
+    let changed = false
+    const next = items.map((item) => {
+      const { id } = item
+      const reasons = holds.get(id)
+      if (!reasons || item.leaving || !targets.includes(id)) return item
+      if (value) reasons.add(reason)
+      else reasons.delete(reason)
+      const paused = reasons.size > 0
+      if (paused === !!item.paused) return item
+      changed = true
+      const start = started.get(id)
+      if (start !== undefined) remaining.set(id, remaining.get(id)! - (performance.now() - start))
+      const copy = { ...item, paused }
+      schedule(copy)
+      return copy
+    })
+    if (changed) emit(next)
   }
   function position(item: Options<C>) {
     return item.position ?? defaults().position ?? 'bottom-right'
@@ -152,10 +159,11 @@ export function createStore<C>(defaults: () => Defaults<C>) {
       counts.set(key, count + 1)
       const [item] = queue.splice(index, 1)
       holds.set(item.id, new Set())
-      if (typeof document !== 'undefined' && document.hidden) {
-        holds.get(item.id)!.add('hidden')
-        item.paused = true
-      }
+      const reasons = holds.get(item.id)!
+      if (typeof document !== 'undefined' && document.hidden) reasons.add('hidden')
+      // A card that joins a group under the pointer waits with it.
+      if (visible.some((i) => position(i) === key && holds.get(i.id)?.has('hover'))) reasons.add('hover')
+      item.paused = reasons.size > 0
       restart(item)
       visible = [item, ...visible]
     }

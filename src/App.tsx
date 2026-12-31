@@ -264,7 +264,7 @@ function saved() {
   })
 }`} />
           <h3>Queue, duplicate messages and Undo</h3>
-          <p>Set maxVisible on globalOption to queue overflow separately at each position. Timers start when a toast appears. Call toast.clearQueue() to discard waiting messages. Swipe horizontally across 35% of a card to dismiss it, or set swipe to false.</p>
+          <p>Set maxVisible on globalOption to queue overflow separately at each position. Timers start when a toast appears. Call toast.clearQueue() to discard waiting messages. Flick a card sideways, or drag it across 35% of its width, to dismiss it, or set swipe to false.</p>
           <p>Pass dedupeKey to push to reuse a visible or queued notification. Use onUndo to restore application state. Closing a toast never runs Undo.</p>
           <h3>Position and HTML messages</h3>
           <p>Set position and fullWidth on globalOption or override them on a single notification. Set newestOnTop to true for newest first in the expanded list. Each position has its own queue and duplicate keys.</p>

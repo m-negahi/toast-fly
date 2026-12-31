@@ -1,7 +1,7 @@
 import { Progress, ToastType } from './core'
 import type { Defaults, Item, Store, Position } from './core'
 
-const symbols = { info: 'i', success: '✓', warning: '!', error: '×', loading: '…' }
+const symbols = { info: 'i', success: '✓', warning: '!', error: '×', loading: '' }
 interface Renderer<C, N> {
   tag: (name: string, props: Record<string, unknown>, ...children: (N | string | null)[]) => N
   component: (component: C) => N
@@ -18,11 +18,27 @@ export function regions<C, N>(renderer: Renderer<C, N>, items: Item<C>[], option
     if (!groups.has(position)) groups.set(position, [])
     groups.get(position)!.push(item)
   }
-  return Array.from(groups, ([position, group]) => renderer.tag('div', {
+  return Array.from(groups, ([position, group]) => {
+    let depth = 0
+    // Hold the whole group, so that no card moves under the pointer.
+    const pause = (reason: string, value: boolean) => () =>
+      store.pause(group.map(i => i.id), reason, value)
+    const cards = group.map(item => {
+      const card = notice(renderer, item, options, store, Math.min(depth, 2))
+      if (!item.leaving) depth++
+      return card
+    })
+    return renderer.tag('div', {
     key: position, [renderer.classKey]: 'rtf-region',
     ...regionProps(group, { ...options, position }),
+    [renderer.enter]: pause('hover', true),
+    [renderer.leave]: pause('hover', false),
+    [renderer.focus]: pause('focus', true),
+    [renderer.blur]: pause('focus', false),
+    'data-behind': Math.min(Math.max(depth - 1, 0), 2),
     'data-order': options.newestOnTop === undefined ? undefined : options.newestOnTop ? 'top' : 'bottom',
-  }, ...group.map(item => notice(renderer, item, options, store))))
+    }, ...cards)
+  })
 }
 
 // Only create known formatting nodes. Never insert user markup into the live DOM.
@@ -58,6 +74,7 @@ export function notice<C, N>(
   item: Item<C>,
   options: Defaults<C>,
   store: Store<C>,
+  depth: number,
 ) {
   const { tag: h, component, classKey: cls } = renderer
   const {
@@ -75,7 +92,6 @@ export function notice<C, N>(
   const timed = duration > 0 && Number.isFinite(duration)
   const circle = timed && (progress === Progress.Both || progress === Progress.Circular)
   const line = timed && (progress === Progress.Both || progress === Progress.Linear)
-  const pause = (reason: string, value: boolean) => () => store.pause(id, reason, value)
   return h(
     'div',
     {
@@ -84,24 +100,21 @@ export function notice<C, N>(
       'data-toast': id,
       'data-full': String(item.fullWidth ?? options.fullWidth ?? false),
       'data-type': type,
+      'data-depth': depth,
       'data-paused': String(!!item.paused),
       'data-leaving': String(!!item.leaving),
       'data-motion': item.motion ?? options.motion ?? 'slide',
       'aria-hidden': item.leaving ? 'true' : undefined,
       style: { ...options.style, ...item.style, '--rtf-duration': duration + 'ms' },
-      [renderer.enter]: pause('hover', true),
-      [renderer.leave]: pause('hover', false),
-      [renderer.focus]: pause('focus', true),
-      [renderer.blur]: pause('focus', false),
     },
     h(
       'span',
-      { [cls]: 'rtf-icon', 'aria-hidden': 'true' },
+      { key: type, [cls]: 'rtf-icon', 'aria-hidden': 'true' },
       typeof icon === 'string'
         ? h('img', { src: icon, alt: '' })
         : icon
           ? component(icon)
-          : symbols[type],
+          : type === ToastType.LOADING ? h('span', { [cls]: 'rtf-spin' }) : symbols[type],
     ),
     h(
       'div',

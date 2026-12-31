@@ -7,7 +7,7 @@ const server = await preview({
   build: { outDir: 'site-dist' },
   preview: { host: '127.0.0.1' },
 })
-const browser = await chromium.launch()
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
 try {
   const staticPage = await browser.newPage({
     javaScriptEnabled: false,
@@ -102,8 +102,42 @@ try {
       assert.ok(await stack.evaluate((el) => el.matches(':hover')), 'gap lost stack hover')
       assert.equal(await layout(), 'flex')
     }
+    assert.deepEqual(await notice.evaluateAll(all => all.map(el => el.dataset.paused)), ['true', 'true', 'true'])
+    // The cards slide to their place when the stack closes.
     await page.mouse.move(1, 1)
     assert.equal(await layout(), 'grid')
+    assert.ok(await stack.evaluate(el => el.getAnimations({ subtree: true }).some(a => a.effect.composite === 'add')))
+    await page.waitForTimeout(300)
+    assert.deepEqual(await notice.evaluateAll(all => all.map(el => el.dataset.paused)), ['false', 'false', 'false'])
+    // A tall card behind a short one shows only its edge.
+    const edges = await notice.evaluateAll(all => all.map(el => el.getBoundingClientRect().bottom))
+    assert.ok(Math.abs(edges[1] - edges[0] - 12) < 1 && Math.abs(edges[2] - edges[0] - 24) < 1, edges.join())
+    // A short drag springs back. A flick leaves in its own direction.
+    const front = await notice.first().boundingBox()
+    const at = { x: front.x + 120, y: front.y + 20 }
+    await page.mouse.move(at.x, at.y)
+    await page.waitForTimeout(300)
+    const target = await notice.first().boundingBox()
+    await page.mouse.move(target.x + 120, target.y + 20)
+    await page.mouse.down()
+    await page.mouse.move(target.x + 160, target.y + 20, { steps: 4 })
+    await page.waitForTimeout(120)
+    await page.mouse.up()
+    assert.equal(await notice.count(), 3)
+    assert.equal(await notice.first().evaluate(el => el.style.translate + el.style.opacity), '')
+    await notice.first().evaluate((el) => {
+      const send = (type, x) => el.dispatchEvent(new PointerEvent(type, { bubbles: true, isPrimary: true, pointerId: 9, clientX: x, clientY: 0 }))
+      el.setPointerCapture = () => {}
+      send('pointerdown', 200)
+      send('pointermove', 170)
+      send('pointerup', 170)
+    })
+    assert.equal(await notice.count(), 2)
+    assert.equal(
+      await page.locator('.rtf-toast[data-leaving=true]').evaluate(el => el.style.getPropertyValue('--rtf-exit')),
+      '-110% 0',
+    )
+    await page.mouse.move(1, 1)
     await button('Clear all').click()
     await page.locator('.rtf-toast').first().waitFor({ state: 'detached' })
     await page.getByLabel('Duration').selectOption('5000')
