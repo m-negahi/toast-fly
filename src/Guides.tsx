@@ -116,7 +116,7 @@ export function Guide({topic}:{topic:Topic}) {
   const options={direction,position,fullWidth,newestOnTop,isStacked:true,maxVisible,swipe:true}
   return <ToastProvider globalOption={options}>
     <header><div className="names"><Spirket/><a className="brand" href="./"><img src="plane.svg" width="36" alt=""/>Toast Fly</a></div>
-      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm ↗</a><Packages/><Persian/></nav>
+      <nav><a href="installation/">Install</a><a href="playground/">Playground</a><a href="api/">API</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm ↗</a><Packages/><Persian topic={topic}/></nav>
     </header>
     <main>
       <section><small>TOAST FLY / V1</small><h1>{title}</h1><p>{lead}</p>

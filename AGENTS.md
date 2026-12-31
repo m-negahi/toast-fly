@@ -10,7 +10,7 @@ Toast notifications for React and Vue on one TypeScript core, in one npm package
 | `src/Toast/view.ts`, `src/Toast/keyboard.ts` | What both renderers share |
 | `src/Toast/index.tsx`, `library.ts`, `vue.ts` | The React and the Vue entry points |
 | `src/App.tsx`, `src/Guides.tsx`, `src/Playground.tsx` | The site and its English guides |
-| `scripts/` | Building the site. `guide.mjs` makes `fa/index.html` from `README.fa.md` |
+| `scripts/` | Building the site. `guide.mjs` makes a Persian page from each heading with a name in `README.fa.md`, and has the list of them |
 
 ## Checks
 

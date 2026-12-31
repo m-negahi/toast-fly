@@ -26,11 +26,23 @@ try {
   for (const [, path] of routes) {
     await guide.goto(server.resolvedUrls.local[0]+path)
     assert.equal(await guide.locator('h1').count(),1)
+    // The other pages that a page links to, in both languages, are in the sitemap.
+    const links = await guide.locator('a').evaluateAll(all => all.map(a => a.href))
+    for (const link of links) {
+      const page = link.match(/^(?:http:\/\/(?:localhost|127\.0\.0\.1):\d+|https:\/\/spirket\.github\.io\/toast-fly)\/([^#]*)/)
+      assert.ok(!page || routes.some(([, route]) => route === page[1]), path + ' links to ' + link)
+    }
     if (path === 'examples/confirm/') {
       await guide.getByText('Run example').click()
       await guide.getByRole('button',{name:'Keep editing'}).click()
       await guide.getByText('Kept editing.').waitFor()
     }
+  }
+  // The links to the sections of the old Persian page open their pages.
+  for (const [from, to] of [['fa/#style', 'fa/customization/'], ['fa/', 'fa/installation/']]) {
+    await guide.goto('about:blank')
+    await guide.goto(server.resolvedUrls.local[0]+from, { waitUntil: 'commit' })
+    await guide.waitForURL(server.resolvedUrls.local[0]+to)
   }
   assert.deepEqual(problems, [])
   await guide.close()
