@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.1
+
+- Closing a card with a click no longer keeps the other cards open forever. The focus goes back to where it was, such as the field you were typing in.
+- A tap on a touch screen no longer pauses the cards until the next tap. A finger holds them only while it is down.
+- A card that joins a group with the keyboard focus waits with it.
+- A card on its way in no longer makes the region scroll for a moment.
+- The shadows of a long stack no longer add up to a dark edge.
+- A duration of more than 24 days no longer closes the card at once.
+
 ## 1.3.0
 
 - Cards slide to their new place when the stack opens or closes and when others come and go.

@@ -260,6 +260,43 @@ try {
     }
     assert.deepEqual(errors, [])
     await page.close()
+
+    // A click on × gives the focus back and doesn't hold the other cards.
+    const clicks = await browser.newPage({ hasTouch: true })
+    clicks.setDefaultTimeout(6000)
+    await clicks.goto(server.resolvedUrls.local[0])
+    await clicks.getByLabel('Framework').selectOption(framework)
+    const show = clicks.getByRole('button', { name: 'Show toast', exact: true })
+    const open = clicks.locator('.rtf-toast[data-leaving=false]')
+    await clicks.getByLabel('Duration').selectOption('2000')
+    await show.click()
+    await show.click()
+    const typing = clicks.getByLabel('Duration')
+    await typing.focus()
+    await open.first().hover()
+    await clicks.waitForTimeout(300)
+    await open.first().locator('.rtf-close').click()
+    assert.equal(await open.count(), 1)
+    assert.ok(await typing.evaluate(el => el === document.activeElement), 'the click kept the focus')
+    await clicks.mouse.move(1, 1)
+    await open.waitFor({ state: 'detached' })
+    // A tap holds a card only while the finger is down.
+    await show.click()
+    await clicks.waitForTimeout(300)
+    await open.tap()
+    assert.equal(await open.getAttribute('data-paused'), 'false')
+    await open.waitFor({ state: 'detached' })
+    // A card on its way in doesn't make the region scroll, and only three cards draw a stack.
+    await clicks.getByLabel('Duration').selectOption('0')
+    await clicks.getByLabel('Visible limit').selectOption('5')
+    for (let i = 0; i < 5; i++) await show.click()
+    assert.equal(await clicks.locator('.rtf-region[data-scrolls]').count(), 0)
+    await clicks.mouse.move(1, 1)
+    assert.deepEqual(
+      await open.evaluateAll(all => all.map(el => getComputedStyle(el).opacity === '0' && el.dataset.depth === '3')),
+      [false, false, false, true, true],
+    )
+    await clicks.close()
     console.log(
       framework,
       'Passed toast lifecycle, keyboard, RTL, promise, hover and layout checks',

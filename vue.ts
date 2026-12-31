@@ -22,8 +22,8 @@ const renderer = {
     h(name, props, children),
   component: (component: Component) => h(component),
   classKey: 'class',
-  enter: 'onMouseenter',
-  leave: 'onMouseleave',
+  enter: 'onPointerenter',
+  leave: 'onPointerleave',
   focus: 'onFocusin',
   blur: 'onFocusout',
 }

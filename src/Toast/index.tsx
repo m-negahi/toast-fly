@@ -30,8 +30,8 @@ const renderer = {
     createElement(name, props, ...children),
   component: (component: ComponentType) => createElement(component),
   classKey: 'className',
-  enter: 'onMouseEnter',
-  leave: 'onMouseLeave',
+  enter: 'onPointerEnter',
+  leave: 'onPointerLeave',
   focus: 'onFocus',
   blur: 'onBlur',
 }
