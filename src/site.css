@@ -203,7 +203,7 @@ label {
   font-weight: 600;
   font-size: 14px;
   display: inline-block;
-  margin-right: 8px;
+  margin-inline-end: 8px;
 }
 select {
   display: block;
@@ -508,3 +508,11 @@ spirket-packages::part(button) { min-height: 0; }
   .manual aside b { grid-column: 1 / -1; }
 }
 .manual .guide h2 { font-size: 30px; margin: 40px 0 12px; }
+[dir="rtl"] :is(.hero p, .panel p, #docs > p) { line-height: 1.9; }
+[dir="rtl"] .hero h1 { font-size: clamp(38px, 5vw, 64px); }
+[dir="rtl"] em { font: inherit; letter-spacing: normal; }
+[dir="rtl"] :is(button, .cta, .package-stats > *) { font-family: Vazirmatn, system-ui, sans-serif; }
+[dir="rtl"] .code { text-align: left; }
+.guides { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 32px; align-items: start; }
+.guides h3 { margin: 0 0 8px; font-size: 20px; }
+.guides a { display: block; padding: 10px 0; text-decoration: none; border-bottom: 1px solid #dedcd6; }

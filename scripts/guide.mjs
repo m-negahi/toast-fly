@@ -120,12 +120,12 @@ export function guide(markdown, css) {
 <script src="https://spirket.github.io/assets/packages-menu.js" defer></script>
 <link rel="icon" href="${up}plane.svg">
 <link rel="stylesheet" href="${up}${css}"></head>
-<body><header><div class="names"><a class="spirket" href="https://spirket.github.io/fa/">اسپرکت</a><a class="brand" href="${up}"><img src="${up}plane.svg" width="36" alt="">Toast Fly</a></div>
-<nav><a href="${up}#play">آزمایشگاه</a><a href="${link("install")}">مستندات</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm</a><a href="https://github.com/spirket/toast-fly">GitHub</a><spirket-packages lang="fa" current="toast-fly"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="${up}${english ?? path}/" lang="en" hreflang="en">English</a></nav></header>
+<body><header><div class="names"><a class="spirket" href="https://spirket.github.io/fa/">اسپرکت</a><a class="brand" href="${fa}"><img src="${up}plane.svg" width="36" alt="">Toast Fly</a></div>
+<nav><a href="${fa}#play">آزمایشگاه</a><a href="${link("install")}">مستندات</a><a href="https://www.npmjs.com/package/@spirket/toast-fly">npm</a><a href="https://github.com/spirket/toast-fly">GitHub</a><spirket-packages lang="fa" current="toast-fly"><a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a></spirket-packages><a href="${up}${english ?? path}/" lang="en" hreflang="en">English</a></nav></header>
 <main class="manual"><div class="docs"><aside><nav aria-label="مستندات">${nav}</nav></aside><div class="guide">
 <h1>${title}</h1>
 ${body}
-<a class="next" href="${next ? link(next) : up + "#play"}">${next ? pages.get(next).title : "آزمایشگاه"} ←</a>
+<a class="next" href="${next ? link(next) : fa + "#play"}">${next ? pages.get(next).title : "آزمایشگاه"} ←</a>
 </div></div></main></body></html>
 `,
       ];
@@ -133,14 +133,15 @@ ${body}
   );
 }
 
-// The guide was one page. Its address, and the links to its sections, open the new pages.
-export const moved = `<!doctype html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><title>مستندات Toast Fly</title>
-<link rel="canonical" href="${url}fa/installation/">
-<script>
+// The list of the pages for the Persian home page.
+export const directory = (markdown) => {
+  const pages = read(markdown)
+  return groups.map(([label, list]) => [label, list.map(([name, path]) => [plain(pages.get(name).title), path])])
+}
+
+// The guide was one page at the address of the home page. Links to its sections open the new pages.
+export const moved = `<script>
 const pages = ${JSON.stringify(Object.fromEntries(routes.map(([name, path]) => [name, path])))}
-location.replace((pages[location.hash.slice(1)] ?? 'installation') + '/')
-</script>
-<noscript><meta http-equiv="refresh" content="0; url=installation/"></noscript></head>
-<body><a href="installation/">مستندات فارسی Toast Fly</a></body></html>
-`;
+const old = pages[location.hash.slice(1)]
+if (old) location.replace(old + '/')
+</script>`

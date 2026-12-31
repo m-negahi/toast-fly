@@ -4,7 +4,7 @@
 
 با این پکیج در React و Vue اعلان (toast) نمایش می‌دهید، راست‌به‌چپ یا چپ‌به‌راست. می‌توانید یک اعلان را در طول درخواست به‌روز کنید، از کاربر تایید بگیرید و اعلان‌ها را با صفحه‌کلید ببندید. هسته‌ی TypeScript آن بدون فریم‌ورک هم کار می‌کند. [English](README.md)
 
-[سایت](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [آزمایشگاه](https://spirket.github.io/toast-fly/#play) · [مستندات](https://spirket.github.io/toast-fly/fa/installation/) · [تغییرات](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/toast-fly/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[سایت](https://spirket.github.io/toast-fly/fa/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [آزمایشگاه](https://spirket.github.io/toast-fly/fa/#play) · [مستندات](https://spirket.github.io/toast-fly/fa/installation/) · [تغییرات](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/toast-fly/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 <a name="install"></a>
 

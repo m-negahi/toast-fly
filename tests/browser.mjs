@@ -44,11 +44,23 @@ try {
     }
   }
   // The links to the sections of the old Persian page open their pages.
-  for (const [from, to] of [['fa/#style', 'fa/customization/'], ['fa/', 'fa/installation/']]) {
+  for (const [from, to] of [['fa/#style', 'fa/customization/'], ['fa/#install', 'fa/installation/']]) {
     await guide.goto('about:blank')
     await guide.goto(server.resolvedUrls.local[0]+from, { waitUntil: 'commit' })
     await guide.waitForURL(server.resolvedUrls.local[0]+to)
   }
+  // The Persian home page has its own texts and a playground that starts from right to left.
+  await guide.setViewportSize({ width: 360, height: 800 })
+  await guide.goto('about:blank')
+  await guide.goto(server.resolvedUrls.local[0] + 'fa/')
+  assert.equal(await guide.evaluate(() => document.documentElement.scrollWidth), 360)
+  await guide.getByLabel('دکمه‌ی دلخواه').check()
+  await guide.getByLabel('آیکون دلخواه').check()
+  await guide.getByRole('button', { name: 'نمایش اعلان' }).click()
+  assert.equal(await guide.locator('.rtf-toast').getAttribute('dir') ?? await guide.locator('.rtf-toast').evaluate(e => getComputedStyle(e).direction), 'rtl')
+  assert.ok(await guide.locator('.rtf-toast img').evaluate(async img => { await img.decode(); return img.naturalWidth > 0 }))
+  await guide.getByRole('button', { name: 'دیدن سفارش' }).click()
+  await guide.getByText('سفارش باز شد').waitFor()
   assert.deepEqual(problems, [])
   await guide.close()
   for (const framework of ['React', 'Vue']) {

@@ -1,15 +1,18 @@
 import { createElement } from 'react'
 
 // The menu of all Spirket packages. Its script is in index.html, and the link shows until that loads.
-export const Packages = () =>
+export type Lang = 'en' | 'fa'
+export const Packages = ({ lang = 'en' }: { lang?: Lang }) =>
   createElement(
     'spirket-packages',
-    { lang: 'en', current: 'toast-fly' } as object,
-    <a href="https://spirket.github.io/packages/">Packages</a>,
+    { lang, current: 'toast-fly' } as object,
+    lang === 'fa'
+      ? <a href="https://spirket.github.io/fa/packages/">پکیج‌ها</a>
+      : <a href="https://spirket.github.io/packages/">Packages</a>,
   )
-export const Spirket = () => (
-  <a className="spirket" href="https://spirket.github.io/">
-    Spirket
+export const Spirket = ({ lang = 'en' }: { lang?: Lang }) => (
+  <a className="spirket" href={'https://spirket.github.io/' + (lang === 'fa' ? 'fa/' : '')}>
+    {lang === 'fa' ? 'اسپرکت' : 'Spirket'}
   </a>
 )
 // The Persian pages have the same addresses as these, but some topics are a part of another page there.

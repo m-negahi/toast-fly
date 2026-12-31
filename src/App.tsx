@@ -1,5 +1,6 @@
 import { Directory } from './Guides'
-import { Packages, Persian, Spirket } from './Links'
+import { Packages, Spirket } from './Links'
+import type { Lang } from './Links'
 import { useEffect, useState } from 'react'
 import { version } from '../package.json'
 import { ToastProvider } from '../index'
@@ -48,7 +49,14 @@ export default function App() {
     </ToastProvider>
   )
 }`
-export default function App() {
+// The pages of the Persian guide by their groups. scripts/guide.mjs makes them from README.fa.md.
+export type Pages = [group: string, list: [title: string, path: string][]][]
+export default function App({ lang = 'en', pages = [] }: { lang?: Lang; pages?: Pages }) {
+  const fa = lang === 'fa'
+  const t = (en: string, persian: string) => (fa ? persian : en)
+  const persianCode = (code: string) => fa
+    ? code.replaceAll('Changes saved', 'تغییرات ذخیره شد').replaceAll("'ltr'", "'rtl'").replaceAll('>Save<', '>ذخیره<').replaceAll('    Save\n', '    ذخیره\n')
+    : code
   const [downloads, setDownloads] = useState<number>()
   useEffect(() => {
     const controller = new AbortController()
@@ -62,8 +70,8 @@ export default function App() {
   }, [])
   const [framework, setFramework] = useState<'React' | 'Vue'>('React')
   const [manager, setManager] = useState<keyof typeof commands>('npm')
-  const [direction, setDirection] = useState<'rtl' | 'ltr'>('ltr')
-  const [position, setPosition] = useState<Position>('bottom-right')
+  const [direction, setDirection] = useState<'rtl' | 'ltr'>(fa ? 'rtl' : 'ltr')
+  const [position, setPosition] = useState<Position>(fa ? 'bottom-left' : 'bottom-right')
   const [isStacked, setStacked] = useState(true)
   const [maxVisible, setLimit] = useState(3)
   const [swipe, setSwipe] = useState(true)
@@ -74,20 +82,22 @@ export default function App() {
     <ToastProvider globalOption={options}>
       <header>
         <div className="names">
-          <Spirket />
+          <Spirket lang={lang} />
           <a className="brand" href="#home">
-            <img src="./plane.svg" width="36" alt="" />
+            <img src={t('./plane.svg', '../plane.svg')} width="36" alt="" />
             Toast Fly
           </a>
         </div>
         <nav>
-          <a href="#play">Playground</a>
-          <a href="installation/">Install</a>
-          <a href="#docs">Docs</a>
+          <a href="#play">{t('Playground', 'آزمایشگاه')}</a>
+          <a href="installation/">{t('Install', 'نصب')}</a>
+          <a href="#docs">{t('Docs', 'مستندات')}</a>
           <a href={npmUrl}>npm ↗</a>
           <a href={github}>GitHub ↗</a>
-          <Packages />
-          <Persian />
+          <Packages lang={lang} />
+          {fa
+            ? <a href="../" lang="en" hrefLang="en">English</a>
+            : <a href="fa/" lang="fa" hrefLang="fa">فارسی</a>}
         </nav>
       </header>
       <main id="home">
@@ -95,24 +105,26 @@ export default function App() {
           <div>
             <small>REACT 18 + 19 · VUE 3.5 · TYPESCRIPT</small>
             <h1>
-              One toast.
+              {t('One toast.', 'یک اعلان.')}
               <br />
-              <em>RTL &amp; LTR.</em>
+              <em>{t('RTL & LTR.', 'راست‌به‌چپ و چپ‌به‌راست.')}</em>
             </h1>
             <p>
-              TypeScript toast notifications for React and Vue with built-in RTL and LTR support.
-              Track a promise, update a message, or dismiss it from the keyboard.
+              {t(
+                'TypeScript toast notifications for React and Vue with built-in RTL and LTR support. Track a promise, update a message, or dismiss it from the keyboard.',
+                'اعلان برای React و Vue که راست‌به‌چپ را کامل می‌شناسد. نتیجه‌ی یک کار را نشان دهید، از کاربر تأیید بگیرید، یا دکمه‌ای مثل «دیدن سفارش» کنار پیام بگذارید.',
+              )}
             </p>
             <a className="cta" href="#play">
-              Try it live ↓
+              {t('Try it live ↓', 'امتحان کنید ↓')}
             </a>
             <a className="quiet" href="#docs">
-              Get started →
+              {t('Get started →', 'شروع کنید ←')}
             </a>
             <div className="package-stats">
               <a href={npmUrl}>npm v{version}</a>
-              <a href={npmUrl}>{downloads === undefined ? 'Monthly downloads ↗' : downloads.toLocaleString('en') + ' downloads / month'}</a>
-              {import.meta.env.VITE_GZIP_KIB && <span title="Larger of the React and Vue adapters, minified without CSS or framework dependencies">{import.meta.env.VITE_GZIP_KIB} KiB gzip</span>}
+              <a href={npmUrl}>{downloads === undefined ? t('Monthly downloads ↗', 'دانلودهای ماه ↗') : downloads.toLocaleString(lang) + t(' downloads / month', ' دانلود در ماه')}</a>
+              {import.meta.env.VITE_GZIP_KIB && <span title={t('Larger of the React and Vue adapters, minified without CSS or framework dependencies', 'آداپتور بزرگ‌تر بین React و Vue، فشرده و بدون CSS و خود فریم‌ورک')} dir="ltr">{import.meta.env.VITE_GZIP_KIB} KiB gzip</span>}
               <a href={github + '/blob/main/LICENSE'}>MIT</a>
             </div>
           </div>
@@ -130,7 +142,7 @@ export default function App() {
                 <path fill="#873620" d="M29 46 32 70 42 57 39 51 77 12Z" />
               </g>
             </svg>
-            <div className="sample">
+            <div className="sample" dir="ltr" lang="en">
               <b>✓</b>
               <div>
                 Changes saved<span>Your draft is up to date.</span>
@@ -145,12 +157,12 @@ export default function App() {
           </div>
         </section>
         <section id="play">
-          <small>01 / PLAYGROUND</small>
-          <h2>Send a notification</h2>
+          {!fa && <small>01 / PLAYGROUND</small>}
+          <h2>{t('Send a notification', 'یک اعلان بفرستید')}</h2>
           <div className="panel">
             <div className="settings">
               <label>
-                Framework
+                {t('Framework', 'فریم‌ورک')}
                 <select
                   value={framework}
                   onChange={(e) => setFramework(e.target.value as 'React' | 'Vue')}
@@ -160,13 +172,13 @@ export default function App() {
                 </select>
               </label>
               <label>
-                Direction
+                {t('Direction', 'جهت')}
                 <select
                   value={direction}
                   onChange={(e) => setDirection(e.target.value as 'rtl' | 'ltr')}
                 >
-                  <option value="ltr">LTR</option>
-                  <option value="rtl">RTL</option>
+                  <option value="ltr">{t('LTR', 'چپ‌به‌راست')}</option>
+                  <option value="rtl">{t('RTL', 'راست‌به‌چپ')}</option>
                 </select>
               </label>
               <label className="check">
@@ -175,30 +187,30 @@ export default function App() {
                   checked={isStacked}
                   onChange={(e) => setStacked(e.target.checked)}
                 />
-                Stack notifications
+                {t('Stack notifications', 'روی هم چیدن اعلان‌ها')}
               </label>
             </div>
             <div className="settings">
-              <label>Visible limit per position
+              <label>{t('Visible limit per position', 'حداکثر اعلان در هر جایگاه')}
                 <select value={maxVisible} onChange={e => setLimit(Number(e.target.value))}>
-                  {[1, 2, 3, 5, 0].map(n => <option key={n} value={n}>{n || 'Unlimited'}</option>)}
+                  {[1, 2, 3, 5, 0].map(n => <option key={n} value={n}>{n ? n.toLocaleString(lang) : t('Unlimited', 'نامحدود')}</option>)}
                 </select>
               </label>
-              <label className="check"><input type="checkbox" checked={swipe} onChange={e => setSwipe(e.target.checked)} />Swipe to dismiss</label>
-              <label className="check"><input type="checkbox" checked={newestOnTop} onChange={e => setNewest(e.target.checked)} />Newest on top</label>
+              <label className="check"><input type="checkbox" checked={swipe} onChange={e => setSwipe(e.target.checked)} />{t('Swipe to dismiss', 'بستن با کشیدن')}</label>
+              <label className="check"><input type="checkbox" checked={newestOnTop} onChange={e => setNewest(e.target.checked)} />{t('Newest on top', 'جدیدترین بالا')}</label>
             </div>
-            <Playground setPosition={setPosition} setFullWidth={setFullWidth} key={framework} framework={framework} {...options} />
+            <Playground lang={lang} setPosition={setPosition} setFullWidth={setFullWidth} key={framework} framework={framework} {...options} />
           </div>
         </section>
-        <img src="https://spirket.github.io/package-media/toast-fly-variants.png" alt="Success, error, confirmation and custom icon notifications in Light, Midnight and Peach" loading="lazy" width="1470" height="792" style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 24 }} />
+        <img src="https://spirket.github.io/package-media/toast-fly-variants.png" alt={t('Success, error, confirmation and custom icon notifications in Light, Midnight and Peach', 'اعلان موفقیت، خطا، تأیید و آیکون دلخواه در سه رنگ روشن، تیره و هلویی')} loading="lazy" width="1470" height="792" style={{ display: 'block', width: '100%', height: 'auto', borderRadius: 24 }} />
         <section id="docs">
-          <small>02 / QUICK START</small>
-          <h2>Mount once, call anywhere inside.</h2>
-          <p>
+          {!fa && <small>02 / QUICK START</small>}
+          <h2>{t('Mount once, call anywhere inside.', 'یک بار نصب کنید، همه‌جا صدا بزنید.')}</h2>
+          {fa ? <p>ابزار مدیریت پکیج خود را انتخاب کنید و دستور نصب را اجرا کنید.</p> : <p>
             Choose a package manager to install Toast Fly. For the
             previous release, see the <a href={github + '/blob/12cb2c0/README.md'}>0.x guide</a>.
-          </p>
-          <a href={npmUrl}>View @spirket/toast-fly on npm ↗</a>
+          </p>}
+          <a href={npmUrl}>{t('View @spirket/toast-fly on npm ↗', 'دیدن Toast Fly در npm ↗')}</a>
           <div className="variants">
             {(Object.keys(commands) as (keyof typeof commands)[]).map((name) => (
               <button key={name} onClick={() => setManager(name)} aria-pressed={name === manager}>
@@ -206,7 +218,7 @@ export default function App() {
               </button>
             ))}
           </div>
-          <Code text={commands[manager] + ' @spirket/toast-fly'} />
+          <Code lang={lang} text={commands[manager] + ' @spirket/toast-fly'} />
           <div className="variants">
             {(['React', 'Vue'] as const).map((f) => (
               <button key={f} onClick={() => setFramework(f)} aria-pressed={framework === f}>
@@ -215,14 +227,20 @@ export default function App() {
             ))}
           </div>
           {framework === 'React' ? (
-            <Code text={intro} />
+            <Code lang={lang} text={persianCode(intro)} />
           ) : (
             <>
-              <Code text={vueIntro} />
-              <Code text={vueChild} />
+              <Code lang={lang} text={persianCode(vueIntro)} />
+              <Code lang={lang} text={persianCode(vueChild)} />
             </>
           )}
-          {framework === 'React' ? (
+          {fa ? (
+            <p>
+              {framework === 'React'
+                ? 'در App Router از Next.js، بالای کامپوننتی که useToast را صدا می‌زند \'use client\' بنویسید. فایل استایل را یک بار وارد کنید. به Tailwind نیازی نیست.'
+                : 'به Vue 3.5 یا نسخه‌ی جدیدتری از 3.x نیاز دارید. useToast() را در setup کامپوننتی داخل ToastProvider صدا بزنید. ورودی Vue به React نیازی ندارد.'}
+            </p>
+          ) : framework === 'React' ? (
             <p>
               Using the Next.js App Router? Add <code>'use client'</code> to the component that
               calls the hook. Import the stylesheet once. No Tailwind setup is required.
@@ -233,6 +251,7 @@ export default function App() {
               setup. The Vue entry works without React.
             </p>
           )}
+          {!fa && <>
           <h3 id="icons">Custom SVG icons and message bodies</h3>
           <p>Pass an image URL or a component as <code>icon</code>. Set <code>successIcon</code> on the provider for a shared default. The per-toast icon wins. Use <code>content</code> for a second line or a custom component.</p>
           <Code text={framework === 'React' ? `// React · inside a child of ToastProvider
@@ -310,7 +329,15 @@ if (approved) await save()`}
   }
 })`}
           />
+          </>}
         </section>
+        {fa ? <section>
+          <h2>مستندات</h2>
+          <div className="guides">{pages.map(([group, list]) => <div key={group}>
+            <h3>{group}</h3>
+            {list.map(([title, path]) => <a key={path} href={path + '/'}>{title}</a>)}
+          </div>)}</div>
+        </section> : <>
         <section>
           <small>03 / REFERENCE</small>
           <h2>Control the lifecycle</h2>
@@ -347,6 +374,7 @@ if (approved) await save()`}
           <a href={github + '#reference'}>All options and migration notes ↗</a>
         </section>
         <Directory />
+        </>}
       </main>
       <footer>
         Toast Fly · MIT <a href="https://github.com/m-negahi">Morteza Negahi ↗</a>
