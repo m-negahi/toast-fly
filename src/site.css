@@ -483,16 +483,27 @@ spirket-packages::part(button) { min-height: 0; }
 .manual { padding-block: 24px 64px; }
 .manual h1 { font-size: clamp(38px, 6vw, 60px); margin: 0 0 16px; }
 .manual .guide { line-height: 1.95; min-width: 0; }
-.manual h3 { font-size: 21px; margin: 32px 0 8px; }
 .manual table { width: 100%; border-collapse: collapse; }
 .manual :is(td, th) { text-align: start; padding: 8px 10px; border-bottom: 1px solid #dedcd6; overflow-wrap: anywhere; }
 .manual li { margin-block: 10px; }
 .manual :is(code) { overflow-wrap: anywhere; }
 .manual pre code { overflow-wrap: normal; }
 .manual aside { max-height: calc(100vh - 48px); overflow: auto; }
-.manual .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; margin-top: 32px; }
-.manual aside { display: grid; gap: 12px; align-self: start; position: sticky; top: 24px; }
+.manual .docs { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; margin-top: 8px; }
+.manual aside { align-self: start; position: sticky; top: 24px; }
 .manual aside a, .spirket { text-decoration: none; }
 .manual pre { background: #17233c; color: #fff; border-radius: 16px; padding: 20px; overflow: auto; font-size: 14px; }
-@media (max-width: 800px) { .manual .docs { grid-template-columns: minmax(0, 1fr); } .manual aside { position: static; } }
+.manual aside nav { display: grid; gap: 2px; }
+.manual aside b { font-size: 13px; color: #6b6862; margin-top: 16px; padding-inline: 12px; }
+.manual aside b:first-child { margin-top: 0; }
+.manual aside a { padding: 8px 12px; border-radius: 10px; }
+.manual aside a:hover { background: #f3efe6; }
+.manual aside [aria-current] { background: #ffe6dc; color: #a93214; }
+.manual .next { display: inline-block; margin-top: 40px; font-weight: 650; text-decoration: none; color: #a93214; }
+@media (max-width: 800px) {
+  .manual .docs { grid-template-columns: minmax(0, 1fr); }
+  .manual aside { position: static; max-height: none; order: 1; border-top: 1px solid #dedcd6; padding-top: 24px; }
+  .manual aside nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .manual aside b { grid-column: 1 / -1; }
+}
 .manual .guide h2 { font-size: 30px; margin: 40px 0 12px; }

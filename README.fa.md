@@ -4,7 +4,7 @@
 
 با این پکیج در React و Vue اعلان (toast) نمایش می‌دهید، راست‌به‌چپ یا چپ‌به‌راست. می‌توانید یک اعلان را در طول درخواست به‌روز کنید، از کاربر تایید بگیرید و اعلان‌ها را با صفحه‌کلید ببندید. هسته‌ی TypeScript آن بدون فریم‌ورک هم کار می‌کند. [English](README.md)
 
-[سایت](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [آزمایشگاه](https://spirket.github.io/toast-fly/#play) · [مستندات](https://spirket.github.io/toast-fly/fa/) · [تغییرات](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/toast-fly/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
+[سایت](https://spirket.github.io/toast-fly/) · [npm](https://www.npmjs.com/package/@spirket/toast-fly) · [آزمایشگاه](https://spirket.github.io/toast-fly/#play) · [مستندات](https://spirket.github.io/toast-fly/fa/installation/) · [تغییرات](https://github.com/spirket/toast-fly/blob/main/CHANGELOG.md) · [ثبت issue](https://github.com/spirket/toast-fly/issues) · [همه‌ی پکیج‌ها](https://spirket.github.io/fa/packages/)
 
 <a name="install"></a>
 
@@ -21,7 +21,7 @@
 
 فقط فریم‌ورکی را نصب کنید که با آن کار می‌کنید. هر دو ورودی از ESM، CommonJS و TypeScript پشتیبانی می‌کنند. فایل `@spirket/toast-fly/dist/style.css` را یک بار وارد کنید. این استایل فقط روی اعلان‌ها اثر دارد و به Tailwind نیاز ندارد.
 
-اگر از `react-toast-fly` نسخه‌ی 0.x استفاده می‌کنید، بخش مهاجرت را در پایین همین صفحه بخوانید.
+اگر از `react-toast-fly` نسخه‌ی 0.x استفاده می‌کنید، بخش [مهاجرت از 0.x](#migration) را بخوانید.
 
 <a name="react"></a>
 
@@ -367,6 +367,6 @@ store.dispose()
 
 ## توسعه‌ی پکیج
 
-با pnpm 9 و Node 24 به ترتیب `pnpm install --frozen-lockfile`، `pnpm build`، `pnpm site`، `pnpm exec playwright install chromium` و `pnpm test` را اجرا کنید. سایت آزمایشی با `pnpm dev` باز می‌شود. صفحه‌ی فارسی سایت از همین فایل ساخته می‌شود، پس هر تغییر مستندات را در `README.md` و `README.fa.md` بنویسید.
+با pnpm 9 و Node 24 به ترتیب `pnpm install --frozen-lockfile`، `pnpm build`، `pnpm site`، `pnpm exec playwright install chromium` و `pnpm test` را اجرا کنید. سایت آزمایشی با `pnpm dev` باز می‌شود. صفحه‌های فارسی سایت از همین فایل ساخته می‌شوند، پس هر تغییر مستندات را در `README.md` و `README.fa.md` بنویسید.
 
 </div>

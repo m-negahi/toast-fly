@@ -2,7 +2,7 @@ import { createServer } from 'vite'
 import { createElement } from 'react'
 import { renderToString } from 'react-dom/server'
 import { readFile,writeFile,mkdir } from 'node:fs/promises'
-import { guide } from './guide.mjs'
+import { guide,moved,shared } from './guide.mjs'
 
 const vite=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'})
 try {
@@ -24,12 +24,16 @@ try {
       .replace(/<title>.*?<\/title>/,'<title>'+name+' | Toast Fly</title>')
       .replace(/(name="description" content="|property="og:description" content=")[^"]+/g,'$1'+description)
       .replace(/property="og:title" content="[^"]+/,'property="og:title" content="'+name+' | Toast Fly')
+      .replace('</head>',()=>(shared.includes(slug)?[['en',''],['fa','fa/'],['x-default','']]
+        .map(([lang,path])=>'<link rel="alternate" hreflang="'+lang+'" href="'+base+path+slug+'/">').join(''):'')+'</head>')
     await writeFile(folder+'index.html',render(template,Guide,slug))
   }
-  // The Persian guide is README.fa.md as one page.
-  await mkdir('site-dist/fa',{recursive:true})
   const css=html.match(/href="[^"]*?(assets\/[^"]+\.css)"/)[1]
-  await writeFile('site-dist/fa/index.html',guide(await readFile('README.fa.md','utf8'),css))
-  urls.push(base+'fa/')
+  for(const [path,page] of guide(await readFile('README.fa.md','utf8'),css)){
+    await mkdir('site-dist/fa/'+path,{recursive:true})
+    await writeFile('site-dist/fa/'+path+'/index.html',page)
+    urls.push(base+'fa/'+path+'/')
+  }
+  await writeFile('site-dist/fa/index.html',moved)
   await writeFile('site-dist/sitemap.xml','<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+url+'</loc></url>').join('')+'</urlset>')
 } finally { await vite.close() }
