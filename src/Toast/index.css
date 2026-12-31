@@ -7,9 +7,11 @@
   gap: 10px;
   pointer-events: none;
   max-height: calc(100dvh - 40px);
-  overflow: auto;
   padding: 8px;
   box-sizing: content-box;
+}
+.rtf-region[data-scrolls] {
+  overflow: auto;
 }
 .rtf-region[hidden] {
   display: none;
@@ -80,6 +82,18 @@
   color: white;
   font-weight: bold;
   height: 24px;
+  animation: rtf-swap 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.rtf-spin {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #fff5;
+  border-top-color: white;
+  border-radius: 50%;
+  animation: rtf-turn 0.8s linear infinite;
+}
+.rtf-toast > * {
+  transition: opacity 0.2s ease;
 }
 .rtf-icon img,
 .rtf-icon svg {
@@ -127,37 +141,64 @@
   inset-inline-start: 0;
   height: 3px;
   width: 100%;
+  transform-origin: left;
   background: var(--rtf-accent, var(--rtf-default));
   animation: rtf-line var(--rtf-duration) linear forwards;
 }
 .rtf-toast[data-paused='true'] :is(circle, .rtf-bar) {
   animation-play-state: paused;
 }
+.rtf-region[dir='rtl'] .rtf-bar {
+  transform-origin: right;
+}
+/* The front card gives the stack its height. The cards behind it take the same height and
+   show only their edge, whatever their own text is. */
+.rtf-region {
+  --rtf-peek: 0px;
+}
+.rtf-region[data-behind='1'] {
+  --rtf-peek: 12px;
+}
+.rtf-region[data-behind='2'] {
+  --rtf-peek: 24px;
+}
 .rtf-region:not([hidden])[data-stack='true']:not(:hover, :focus-within) {
   display: grid;
+  overflow: visible;
 }
-.rtf-region:not([hidden])[data-stack='true']:not(:hover, :focus-within) .rtf-toast {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > .rtf-toast {
   grid-area: 1/1;
   align-self: start;
-  transform: scale(0.94);
-  transform-origin: center top;
+  box-sizing: border-box;
+  transform-origin: center bottom;
 }
-.rtf-region:not([hidden])[data-stack='true']:not(:hover, :focus-within) .rtf-toast:first-child {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='0'] {
   z-index: 2;
-  transform: none;
+  margin-bottom: var(--rtf-peek);
 }
-.rtf-region:not([hidden])[data-stack='true']:not(:hover, :focus-within) .rtf-toast:nth-child(2) {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='0'][data-leaving='true'] {
+  z-index: 3;
+}
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > :is([data-depth='1'], [data-depth='2']) {
+  height: 0;
+  min-height: calc(100% - var(--rtf-peek));
+  padding-block: 0;
+}
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='1'] {
   z-index: 1;
   margin-top: 12px;
+  transform: scale(0.94);
 }
-.rtf-region:not([hidden])[data-stack='true']:not(:hover, :focus-within)
-  .rtf-toast:nth-child(n + 3) {
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > [data-depth='2'] {
   margin-top: 24px;
   transform: scale(0.88);
 }
+.rtf-region[data-stack='true']:not(:hover, :focus-within) > :is([data-depth='1'], [data-depth='2']) > * {
+  opacity: 0;
+}
 @keyframes rtf-line {
   to {
-    width: 0;
+    transform: scaleX(0);
   }
 }
 @keyframes rtf-ring {
@@ -234,7 +275,7 @@
   animation: none;
   transition: none;
 }
-.rtf-toast[data-type='loading'] .rtf-icon {
+.rtf-toast[data-type='loading'] .rtf-icon:not(:has(> .rtf-spin)) {
   animation: rtf-pulse 1s ease-in-out infinite alternate;
 }
 @keyframes rtf-in {
@@ -246,7 +287,7 @@
 @keyframes rtf-out {
   from {
     opacity: 0;
-    translate: 0 var(--rtf-enter);
+    translate: var(--rtf-exit, 0 var(--rtf-enter));
   }
 }
 @keyframes rtf-pop {
@@ -274,6 +315,16 @@
     opacity: 0;
   }
 }
+@keyframes rtf-swap {
+  from {
+    scale: 0.5;
+  }
+}
+@keyframes rtf-turn {
+  to {
+    rotate: 1turn;
+  }
+}
 @keyframes rtf-pulse {
   to {
     opacity: 0.5;
@@ -281,15 +332,13 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .rtf-region .rtf-toast,
-  .rtf-region .rtf-toast .rtf-icon {
+  .rtf-region .rtf-toast .rtf-icon,
+  .rtf-region .rtf-toast .rtf-spin {
     animation: none;
     transition: none;
   }
 }
-.rtf-toast[data-leaving='true'] {
-  z-index: 0 !important;
-}
-.rtf-toast[data-motion='none'] .rtf-icon {
+.rtf-toast[data-motion='none'] :is(.rtf-icon, .rtf-spin) {
   animation: none;
 }
 .rtf-actions button:focus-visible {

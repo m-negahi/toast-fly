@@ -54,7 +54,7 @@ function archive(id: string, restore: (id: string) => void) {
 - A second push with the same key returns the existing ID without restarting its timer. Use `toast.update(id, patch)` to change it. Keys are local to a provider. Confirmations and tracked promises remain independent.
 - A positive integer limit queues overflow in arrival order. Omit the limit or use zero for unlimited display. Reducing the limit lets existing cards finish. Increasing it drains waiting cards. Timers start on display.
 - `toast.dismiss(id)` also removes a waiting card. `toast.clearQueue()` drops only waiting cards. `toast.dismiss()` clears both groups. Discarded confirmations resolve to false.
-- Drag horizontally across 35% of a card in either direction to close it. Set `swipe: false` to opt out. Buttons and links retain their usual behavior. Undo runs once only on explicit activation. Your callback restores the data.
+- Flick a card to either side, or drag it across 35% of its width, to close it. A shorter drag springs back. Set `swipe: false` to opt out. Buttons and links retain their usual behavior. Undo runs once only on explicit activation. Your callback restores the data.
 
 ## Getting started
 
@@ -271,7 +271,7 @@ Pass these in `globalOption` on `ToastProvider`.
 | closeLabel, regionLabel | Default labels by direction | Override accessible names |
 | infoIcon, warningIcon, errorIcon, successIcon, loadingIcon | Built-in symbols | Image URL or component |
 
-Set `--rtf-bg` and `--rtf-fg` on an ancestor for custom colors. Press F8 to focus the latest toast, then Escape to dismiss. Auto-dismiss pauses on hover, focus and hidden tabs. Error messages use an alert role. Other messages use status. Reduced-motion preferences disable animations.
+Set `--rtf-bg` and `--rtf-fg` on an ancestor for custom colors. Press F8 to focus the latest toast, then Escape to dismiss. Auto-dismiss pauses in hidden tabs, and for every card at a position while the pointer or the focus is on one of them. Error messages use an alert role. Other messages use status. Reduced-motion preferences disable animations.
 
 ## Migrating from 0.x
 

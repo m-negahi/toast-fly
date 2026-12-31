@@ -64,7 +64,7 @@ if (confirmed) await publishChanges()`],
   success: 'Saved',
   error: 'Could not save'
 })`],
-  'examples/animations': ['Motion and progress', 'Choose slide, pop, fade or none. Timers pause when the notification is hovered or focused. Reduced motion disables movement and progress animations.', `toast.push({ title: 'Uploaded', motion: 'pop', progress: Progress.Both })`],
+  'examples/animations': ['Motion and progress', 'Choose slide, pop, fade or none. Timers pause for the whole group when one of its notifications is hovered or focused. Reduced motion disables movement and progress animations.', `toast.push({ title: 'Uploaded', motion: 'pop', progress: Progress.Both })`],
   api: ['Toast API reference', 'Call useToast inside a provider. push returns an ID. update applies a patch and restarts the timer. dismiss removes one ID or clears all. confirm and promise return promises. Set html for formatted messages, or content for text and components. Override position and fullWidth per toast. Use globalOption.newestOnTop to control expanded order, globalOption.maxVisible to queue overflow per position and globalOption.swipe to toggle horizontal dismissal. A matching dedupeKey reuses the active or waiting ID.', `const id = toast.push({ title: 'Uploading', duration: 0 })
 toast.update(id, { title: 'Finishing' })
 toast.dismiss(id)

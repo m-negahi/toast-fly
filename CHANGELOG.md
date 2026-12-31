@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.0
+
+- Cards slide to their new place when the stack opens or closes and when others come and go.
+- A stack shows only the edges of the cards behind the front one. The text of a taller card no longer shows through.
+- A flick closes a card. It leaves in the direction of the swipe, and a short drag springs back.
+- Hover and focus pause every card at that position, so nothing moves under the pointer.
+- The linear progress bar runs on the compositor and no longer lays out the page in every frame.
+- Loading toasts show a spinner, and the icon changes with a short animation.
+
 ## 1.2.1
 
 - Move the source repository to [spirket/toast-fly](https://github.com/spirket/toast-fly) and update the package links. The code is unchanged.
