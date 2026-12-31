@@ -11,7 +11,7 @@ Toast Fly is a TypeScript notification library for React and Vue with RTL and LT
 ![TypeScript](https://img.shields.io/badge/TypeScript-included-2256ad)
 [![npm version](https://img.shields.io/npm/v/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly) [![Monthly downloads](https://img.shields.io/npm/dm/@spirket/toast-fly)](https://www.npmjs.com/package/@spirket/toast-fly)
 
-![Package archive](https://img.shields.io/badge/archive-under%2020%20KiB-2256ad)
+![Package archive](https://img.shields.io/badge/archive-under%2025%20KiB-2256ad)
 
 [![Success, error, confirmation and custom icon notifications in Light, Midnight and Peach](https://spirket.github.io/package-media/toast-fly-variants.png)](https://spirket.github.io/toast-fly/#play)
 
