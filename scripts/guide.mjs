@@ -6,6 +6,7 @@ const groups = [
     ['rtl', 'rtl', 'customization'],
     ['placement', 'placement', 'playground'],
     ['queue', 'queue', 'api'],
+    ['action', 'examples/action'],
     ['content', 'content', 'examples/custom-content'],
     ['confirm', 'examples/confirm'],
     ['style', 'customization'],

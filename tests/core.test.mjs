@@ -136,3 +136,35 @@ test('a card joins the held group under the focus, and a very long duration does
   assert.equal(s.snapshot().length, 3)
   s.dispose()
 })
+
+test('a custom button and onClose run once, with the reason', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] })
+  const store = createStore(() => ({ duration: 500, maxVisible: 4 }))
+  const log = []
+  const push = (name, options) =>
+    store.api.push({ title: name, onClose: (reason) => log.push(name + ' ' + reason), ...options })
+  const order = push('order', { action: { label: 'View order', onClick: () => log.push('open') } })
+  store.act(order)
+  store.act(order)
+  assert.deepEqual(log.splice(0), ['order action', 'open'])
+  store.undo(push('draft', { onUndo: () => log.push('restore') }))
+  store.api.dismiss(push('note'))
+  // A notification without that button ignores it.
+  const plain = push('plain')
+  store.act(plain)
+  assert.deepEqual(log.splice(0), ['draft undo', 'restore', 'note dismiss'])
+  t.mock.timers.tick(500)
+  assert.deepEqual(log.splice(0), ['plain timeout'])
+  // One that never showed, and an unmount, close nothing for the reader.
+  for (let i = 0; i < 4; i++) store.api.push({ title: 'full', duration: 0 })
+  store.api.dismiss(push('waiting'))
+  push('last')
+  store.dispose()
+  t.mock.timers.tick(1000)
+  assert.deepEqual(log, [])
+})
+test('onClose can show another notification', () => {
+  const store = createStore(() => ({ duration: 0, maxVisible: 1 }))
+  store.api.dismiss(store.api.push({ title: 'one', onClose: () => store.api.push({ title: 'two' }) }))
+  assert.deepEqual(store.snapshot().map((item) => item.title), ['two'])
+})

@@ -32,6 +32,11 @@ try {
       const page = link.match(/^(?:http:\/\/(?:localhost|127\.0\.0\.1):\d+|https:\/\/spirket\.github\.io\/toast-fly)\/([^#]*)/)
       assert.ok(!page || routes.some(([, route]) => route === page[1]), path + ' links to ' + link)
     }
+    if (path === 'examples/action/') {
+      await guide.getByText('Run example').click()
+      await guide.getByRole('button',{name:'View order'}).click()
+      await guide.getByText('Closed: action').waitFor()
+    }
     if (path === 'examples/confirm/') {
       await guide.getByText('Run example').click()
       await guide.getByRole('button',{name:'Keep editing'}).click()

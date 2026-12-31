@@ -56,6 +56,18 @@ function archive(id: string, restore: (id: string) => void) {
 - `toast.dismiss(id)` also removes a waiting card. `toast.clearQueue()` drops only waiting cards. `toast.dismiss()` clears both groups. Discarded confirmations resolve to false.
 - Flick a card to either side, or drag it across 35% of its width, to close it. A shorter drag springs back. Set `swipe: false` to opt out. Buttons and links retain their usual behavior. Undo runs once only on explicit activation. Your callback restores the data.
 
+## Custom button and onClose
+
+```ts
+toast.push({
+  title: 'Order placed',
+  action: { label: 'View order', onClick: () => router.push('/orders/42') },
+  onClose: reason => console.log(reason), // timeout, action, undo or dismiss
+})
+```
+
+The button closes the notification and then runs `onClick` once. It can stand next to Undo. `onClose` runs once for a notification that was on the screen. A cross, a swipe, Escape and `toast.dismiss()` give `dismiss`. It does not run for a waiting card or when the provider unmounts. Confirmations have neither, because their promise already gives the answer.
+
 ## Getting started
 
 Install `@spirket/toast-fly` with your preferred package manager.
